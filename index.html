@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Demir Takip — Fitness Antrenman Takibi</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE STYLES (OLED Dark Theme, Mobile-First)
+       ========================================================================== */
+    :root {
+      --bg-base: #0b0f19;
+      --bg-card: #151c2c;
+      --bg-card-alt: #1b2438;
+      --bg-input: #0f1523;
+      --border: #263248;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --red-bg: rgba(220, 38, 38, 0.16);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: calc(136px + var(--safe-bottom));
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--emerald), #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-timer-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-timer-btn.running {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .header-timer-btn.running-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .header-timer-btn.running-red {
+      background: var(--red);
+      border-color: #fca5a5;
+      color: #fff;
+      animation: pulseRed 0.9s infinite;
+    }
+
+    .main-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* ==========================================================================
+       3. CARDS, BUTTONS, INPUTS & BADGES
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-full { width: 100%; }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #032217;
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-blue { background: var(--blue-bg); color: #60a5fa; }
+    .badge-muted { background: var(--bg-card-alt); color: var(--text-muted); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+
+    /* ==========================================================================
+       4. ACTIVE WORKOUT SET TABLE
+       ========================================================================== */
+    .ghost-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .ghost-pill {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .ghost-pill strong { color: var(--text-main); }
+
+    .set-header-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr 56px;
+      gap: 8px;
+      padding: 0 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr 56px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 21, 35, 0.65);
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .set-row.completed {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .set-num {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .set-input {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 0 4px;
+    }
+
+    .set-input:focus {
+      border-color: var(--emerald);
+      outline: none;
+    }
+
+    .check-btn {
+      width: 54px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-btn.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #032217;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .exercise-link {
+      text-align: left;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .exercise-link span.info-dot {
+      font-size: 11px;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       5. GIANT REST TIMER & ACTIVE SET SEAMLESS FLOW OVERLAY
+       ========================================================================== */
+    .timer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #060911;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(16px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
+      transition: background-color 0.35s ease;
+    }
+
+    .timer-overlay.open { display: flex; }
+
+    .timer-overlay.red-alert {
+      background: #dc2626;
+      animation: bgPulseRed 0.9s infinite alternate;
+    }
+
+    .timer-overlay.active-set-mode {
+      background: #071310;
+    }
+
+    @keyframes bgPulseRed {
+      0% { background-color: #dc2626; }
+      100% { background-color: #991b1b; }
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    .timer-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-mode-badge {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .timer-mode-badge.set {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .timer-mode-badge.transition {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+
+    .timer-mode-badge.ready {
+      background: var(--emerald);
+      color: #032217;
+      border: 1px solid var(--emerald);
+    }
+
+    .timer-overlay.red-alert .timer-mode-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .timer-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 0;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .timer-exercise-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 8px;
+    }
+
+    .timer-digits {
+      font-size: clamp(5.5rem, 26vw, 9.5rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .timer-alert-banner {
+      margin-top: 14px;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      min-height: 30px;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--emerald);
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    .timer-overlay.mode-transition .timer-progress-fill { background: var(--amber); }
+    .timer-overlay.red-alert .timer-progress-fill { background: #ffffff; }
+
+    .timer-controls {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timer-ctrl-btn {
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .timer-ctrl-btn.primary {
+      background: #ffffff;
+      color: #0b0f19;
+      border-color: #ffffff;
+    }
+
+    .timer-ctrl-btn.skip {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    /* ACTIVE SET GIANT BUTTON */
+    .next-set-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .next-set-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--emerald);
+      text-transform: uppercase;
+    }
+
+    .next-set-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin-top: 4px;
+      color: #ffffff;
+    }
+
+    .next-set-meta {
+      font-size: 16px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .giant-complete-btn {
+      width: 100%;
+      min-height: 156px;
+      padding: 24px 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.3;
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: transform 0.1s ease;
+    }
+
+    .giant-complete-btn:active {
+      transform: scale(0.97);
+    }
+
+    .giant-complete-btn.transition-cta {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #271502;
+      box-shadow: 0 14px 36px rgba(245, 158, 11, 0.38);
+    }
+
+    .giant-complete-sub {
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0.88;
+    }
+
+    /* ==========================================================================
+       6. FLOATING MINI TIMER BAR (WHEN MINIMIZED)
+       ========================================================================== */
+    .mini-timer-bar {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(68px + var(--safe-bottom));
+      z-index: 60;
+      max-width: 660px;
+      margin: 0 auto;
+      background: #132238;
+      border: 1.5px solid var(--emerald);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+
+    .mini-timer-bar.visible { display: flex; }
+    .mini-timer-bar.amber { border-color: var(--amber); background: #261d0f; }
+    .mini-timer-bar.red { border-color: #fca5a5; background: #991b1b; animation: pulseRed 0.9s infinite; }
+
+    .mini-timer-time {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       7. CHARTS & ANALYTICS
+       ========================================================================== */
+    .kpi-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .kpi-val { font-size: 20px; font-weight: 900; color: var(--text-main); }
+    .kpi-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .chart-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: 165px;
+      display: block;
+      overflow: visible;
+    }
+
+    .tier-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .tier-item.current {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    /* ==========================================================================
+       8. BOTTOM NAVIGATION, MODALS & TOAST
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(15, 21, 35, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      color: var(--text-dim);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active {
+      color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .nav-icon { font-size: 20px; line-height: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: var(--safe-bottom);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 10000;
+      background: var(--emerald);
+      color: #032217;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .report-preview {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       9. AI COACH CHAT UI
+       ========================================================================== */
+    .coach-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .coach-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 280px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      scroll-behavior: smooth;
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--emerald);
+      color: #032217;
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.model {
+      align-self: flex-start;
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.model strong {
+      color: #ffffff;
+    }
+
+    .chat-bubble.loading {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .quick-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-chip {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quick-chip:active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .coach-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .coach-textarea {
+      flex: 1;
+      min-height: 46px;
+      max-height: 110px;
+      resize: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .coach-textarea:focus {
+      border-color: var(--emerald);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">D</div>
+      <div>
+        <div class="brand-title">Demir Takip</div>
+        <div class="brand-sub" id="headerSub">Fitness Antrenman Takibi</div>
+      </div>
+    </div>
+    <button class="header-timer-btn" id="headerTimerBtn" onclick="openGiantTimer()">
+      <span>⏱</span>
+      <span id="headerTimerText">Sayaç</span>
+    </button>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main-container" id="appMain"></main>
+
+  <!-- FLOATING MINI TIMER BAR (SHOWN WHEN TIMER IS RUNNING & MINIMIZED) -->
+  <div class="mini-timer-bar" id="miniTimerBar" onclick="openGiantTimer()">
+    <div>
+      <div style="font-size:11px;font-weight:800;opacity:0.85;text-transform:uppercase;" id="miniTimerMode">SET DİNLENMESİ</div>
+      <div style="font-size:13px;font-weight:700;color:#fff;" id="miniTimerLabel">Dokun ve tam ekrana dön</div>
+    </div>
+    <div class="flex-row">
+      <span class="mini-timer-time" id="miniTimerTime">01:30</span>
+      <span style="font-size:16px;">⤢</span>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="workout" onclick="switchTab('workout')">
+      <span class="nav-icon">🏋️</span>
+      <span>Antrenman</span>
+    </button>
+    <button class="nav-btn" data-tab="programs" onclick="switchTab('programs')">
+      <span class="nav-icon">📋</span>
+      <span>Program</span>
+    </button>
+    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">
+      <span class="nav-icon">📈</span>
+      <span>Gelişim</span>
+    </button>
+    <button class="nav-btn" data-tab="coach" onclick="switchTab('coach')">
+      <span class="nav-icon">🤖</span>
+      <span>AI Koç</span>
+    </button>
+    <button class="nav-btn" data-tab="report" onclick="switchTab('report')">
+      <span class="nav-icon">⚙️</span>
+      <span>Rapor</span>
+    </button>
+  </nav>
+
+  <!-- GIANT FULL-SCREEN REST TIMER & SEAMLESS ACTIVE SET OVERLAY -->
+  <div class="timer-overlay" id="timerOverlay">
+    <div class="timer-top-bar">
+      <div class="timer-mode-badge set" id="timerModeBadge">SET DİNLENMESİ</div>
+      <div class="flex-row">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="testSound()">🔊 Test</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="closeGiantTimer()">Küçült / Liste ✕</button>
+      </div>
+    </div>
+
+    <!-- COUNTDOWN VIEW -->
+    <div class="timer-center" id="timerCountdownView">
+      <div class="timer-exercise-label" id="timerExerciseLabel">Dinlenme Süresi</div>
+      <div class="timer-digits" id="timerDigits">01:30</div>
+      <div class="timer-alert-banner" id="timerAlertBanner"></div>
+      <div class="timer-progress-track">
+        <div class="timer-progress-fill" id="timerProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE SET SEAMLESS FLOW VIEW (SHOWN WHEN TIMER HITS 00:00 OR SKIPPED) -->
+    <div class="timer-center" id="timerActiveSetView" style="display:none;">
+      <div class="next-set-card">
+        <div class="next-set-kicker" id="nextSetKicker">SIRADAKİ SET HAZIR</div>
+        <div class="next-set-title" id="nextSetTitle">Chest Press</div>
+        <div class="next-set-meta" id="nextSetMeta">Set 2 / 3 • 25 kg × 10</div>
+      </div>
+
+      <button class="giant-complete-btn" id="giantCompleteBtn" onclick="handleGiantCompleteClick()">
+        <span id="giantCompleteMain">SET 2 BİTTİ (25 kg × 10)</span>
+        <span class="giant-complete-sub" id="giantCompleteSub">→ DİNLENMEYİ BAŞLAT</span>
+      </button>
+
+      <button class="timer-ctrl-btn btn-full mt-16" onclick="closeGiantTimer()">
+        📋 Listeye Dön / Kilo-Tekrar Düzenle
+      </button>
+    </div>
+
+    <!-- COUNTDOWN CONTROLS -->
+    <div class="timer-controls" id="timerCountdownControls">
+      <div class="grid-3">
+        <button class="timer-ctrl-btn" onclick="adjustTimer(-15)">-15 sn</button>
+        <button class="timer-ctrl-btn" onclick="adjustTimer(15)">+15 sn</button>
+        <button class="timer-ctrl-btn" onclick="adjustTimer(30)">+30 sn</button>
+      </div>
+      <div class="grid-2">
+        <button class="timer-ctrl-btn primary" id="timerPauseBtn" onclick="togglePauseTimer()">Duraklat</button>
+        <button class="timer-ctrl-btn skip" onclick="skipRestToActiveSet()">Dinlenmeyi Atla →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL SHEET -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <!-- HIDDEN HTML5 AUDIO ELEMENT FOR AIRPODS / SILENT MODE PLAYBACK -->
+  <audio id="beepAudio" playsinline preload="auto"></audio>
+
+  <script>
+    /* ==========================================================================
+       1. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'demir_takip_v2';
+    // API key is stored separately so JSON backups never expose your secret key
+    const API_KEY_STORAGE = 'demir_takip_gemini_key';
+
+    function getStoredApiKey() {
+      try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
+    }
+
+    function setStoredApiKey(key) {
+      try {
+        const cleaned = (key || '').trim();
+        if (cleaned) localStorage.setItem(API_KEY_STORAGE, cleaned);
+        else localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function createDefaultData() {
+      return {
+        programs: [
+          {
+            id: 'prog_a_fullbody',
+            name: 'A Günü - Tüm Vücut',
+            exercises: [
+              { id: uid(), name: 'Leg Extension', targetSets: 3, targetReps: 10, defaultWeight: 20, setRestSec: 90, transitionRestSec: 150 },
+              { id: uid(), name: 'Leg Curl', targetSets: 3, targetReps: 10, defaultWeight: 20, setRestSec: 90, transitionRestSec: 150 },
+              { id: uid(), name: 'Lat Pulldown', targetSets: 3, targetReps: 10, defaultWeight: 30, setRestSec: 90, transitionRestSec: 150 },
+              { id: uid(), name: 'Chest Press', targetSets: 3, targetReps: 10, defaultWeight: 25, setRestSec: 90, transitionRestSec: 150 },
+              { id: uid(), name: 'Dumbbell Biceps Curl', targetSets: 3, targetReps: 10, defaultWeight: 8, setRestSec: 75, transitionRestSec: 120 },
+              { id: uid(), name: 'Triceps Machine', targetSets: 3, targetReps: 10, defaultWeight: 15, setRestSec: 75, transitionRestSec: 120 },
+              { id: uid(), name: 'Assisted Dumbbell Row', targetSets: 3, targetReps: 10, defaultWeight: 8, setRestSec: 90, transitionRestSec: 150 }
+            ]
+          }
+        ],
+        logs: [],
+        activeWorkout: null,
+        chatHistory: [],
+        settings: {
+          defaultSetRest: 90,
+          defaultTransitionRest: 150,
+          redAlertSec: 20,
+          soundEnabled: true,
+          geminiModel: 'gemini-2.5-flash'
+        }
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'workout';
+    let reportRangeDays = 30;
+    let expandedLogIds = {};
+    let coachIsLoading = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('demir_takip_v1');
+        if (!raw) return createDefaultData();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultData();
+        return {
+          programs: Array.isArray(parsed.programs) ? parsed.programs : def.programs,
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          activeWorkout: parsed.activeWorkout || null,
+          chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory : [],
+          settings: Object.assign({}, def.settings, parsed.settings || {})
+        };
+      } catch (e) {
+        return createDefaultData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Kayıt hatası: Depolama alanı dolu');
+      }
+    }
+
+    /* ==========================================================================
+       2. AIRPODS & SILENT MODE COMPATIBLE AUDIO ENGINE + WAKE LOCK
+       ========================================================================== */
+    let audioUnlocked = false;
+    let audioCtx = null;
+    let beepBlobUrl = null;
+
+    function createDoubleBeepWavUrl() {
+      // Generates a crisp 44.1kHz mono 16-bit PCM WAV with two clear high-pitched beeps
+      const sampleRate = 44100;
+      const durationSec = 0.65;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        let sample = 0;
+        // Beep 1: 0.00s - 0.20s @ 880 Hz
+        if (t >= 0.0 && t < 0.20) {
+          const env = Math.min(1, t / 0.01) * Math.min(1, (0.20 - t) / 0.02);
+          sample = Math.sin(2 * Math.PI * 880 * t) * 0.85 * env;
+        }
+        // Beep 2: 0.28s - 0.58s @ 1174 Hz (higher pitch)
+        else if (t >= 0.28 && t < 0.58) {
+          const dt = t - 0.28;
+          const env = Math.min(1, dt / 0.01) * Math.min(1, (0.30 - dt) / 0.03);
+          sample = Math.sin(2 * Math.PI * 1174 * dt) * 0.9 * env;
+        }
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
+    }
+
+    function initAudioEngine() {
+      // Set iOS Safari AudioSession to 'playback' so AirPods & silent mode still play audio
+      try {
+        if ('audioSession' in navigator) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (e) {}
+
+      const audioEl = document.getElementById('beepAudio');
+      if (!beepBlobUrl) {
+        beepBlobUrl = createDoubleBeepWavUrl();
+        audioEl.src = beepBlobUrl;
+      }
+
+      if (!audioUnlocked) {
+        // Silent unlock on first user gesture
+        try {
+          audioEl.volume = 0.001;
+          const p = audioEl.play();
+          if (p && p.then) {
+            p.then(() => {
+              audioEl.pause();
+              audioEl.currentTime = 0;
+              audioEl.volume = 1.0;
+              audioUnlocked = true;
+            }).catch(() => {});
+          }
+        } catch (e) {}
+
+        // Also unlock Web Audio API fallback
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function playAlertBeep() {
+      if (!state.settings.soundEnabled) return;
+      try {
+        if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+      } catch (e) {}
+
+      const audioEl = document.getElementById('beepAudio');
+      if (!beepBlobUrl) {
+        beepBlobUrl = createDoubleBeepWavUrl();
+        audioEl.src = beepBlobUrl;
+      }
+
+      let htmlAudioPlayed = false;
+      try {
+        audioEl.volume = 1.0;
+        audioEl.currentTime = 0;
+        const p = audioEl.play();
+        if (p && p.catch) {
+          p.catch(() => playWebAudioFallback());
+        }
+        htmlAudioPlayed = true;
+      } catch (e) {}
+
+      if (!htmlAudioPlayed) playWebAudioFallback();
+    }
+
+    function playWebAudioFallback() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [880, 1174].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.25);
+          gain.gain.setValueAtTime(0.45, now + i * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.25 + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.25);
+          osc.stop(now + i * 0.25 + 0.23);
+        });
+      } catch (e) {}
+    }
+
+    function testSound() {
+      initAudioEngine();
+      playAlertBeep();
+      showToast('🔊 Bip sesi gönderildi (AirPods / Hoparlör)');
+    }
+
+    /* ==========================================================================
+       3. UTILITY HELPERS
+       ========================================================================== */
+    function formatDateTR(isoStr) {
+      if (!isoStr) return '-';
+      return new Date(isoStr).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatShortDateTR(isoStr) {
+      if (!isoStr) return '-';
+      return new Date(isoStr).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+    }
+
+    function daysBetween(isoA, isoB) {
+      return Math.max(0, Math.round((new Date(isoB) - new Date(isoA)) / 86400000));
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    /* ==========================================================================
+       4. ANALYTICS ENGINE (GHOST DATA, WEIGHT-DURATION TIERS, PROGRESSION)
+       ========================================================================== */
+    function getExerciseHistory(exerciseName) {
+      const target = exerciseName.trim().toLowerCase();
+      const entries = [];
+      const sortedLogs = [...state.logs].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      sortedLogs.forEach(log => {
+        const ex = log.exercises.find(e => e.name.trim().toLowerCase() === target);
+        if (!ex) return;
+        const validSets = (ex.sets || []).filter(s => s.completed !== false && (Number(s.reps) > 0 || Number(s.weight) > 0));
+        if (!validSets.length) return;
+
+        const maxWeight = Math.max(...validSets.map(s => Number(s.weight) || 0));
+        const totalVolume = validSets.reduce((sum, s) => sum + ((Number(s.weight) || 0) * (Number(s.reps) || 0)), 0);
+        entries.push({ date: log.date, programName: log.programName, sets: validSets, maxWeight, totalVolume });
+      });
+      return entries;
+    }
+
+    function computeWeightTiers(history) {
+      if (!history.length) return [];
+      const tiers = [];
+      history.forEach(item => {
+        const w = item.maxWeight;
+        const last = tiers[tiers.length - 1];
+        if (last && last.weight === w) {
+          last.sessions += 1;
+          last.endDate = item.date;
+        } else {
+          tiers.push({ weight: w, sessions: 1, startDate: item.date, endDate: item.date });
+        }
+      });
+      const nowIso = new Date().toISOString();
+      tiers.forEach((t, idx) => {
+        t.isCurrent = idx === tiers.length - 1;
+        t.days = Math.max(1, daysBetween(t.startDate, t.isCurrent ? nowIso : t.endDate) + 1);
+      });
+      return tiers;
+    }
+
+    function getGhostInfo(exerciseName) {
+      const history = getExerciseHistory(exerciseName);
+      if (!history.length) return null;
+      const last = history[history.length - 1];
+      const tiers = computeWeightTiers(history);
+      const curTier = tiers[tiers.length - 1];
+      const repsSample = last.sets[0] ? last.sets[0].reps : 0;
+      return {
+        lastWeight: last.maxWeight,
+        lastReps: repsSample,
+        lastSetsCount: last.sets.length,
+        currentWeightSessions: curTier ? curTier.sessions : 1
+      };
+    }
+
+    function getProgramStats(programId, programName) {
+      const matching = state.logs
+        .filter(l => l.programId === programId || (l.programName && l.programName.toLowerCase() === programName.toLowerCase()))
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+      return { count: matching.length, lastDate: matching[0] ? matching[0].date : null, dates: matching.map(m => m.date) };
+    }
+
+    /* ==========================================================================
+       5. GIANT REST TIMER & SEAMLESS ACTIVE SET FLOW ENGINE
+       ========================================================================== */
+    const timerState = {
+      mode: 'set',          // 'set' | 'transition'
+      phase: 'idle',        // 'idle' | 'counting' | 'active_set'
+      totalSec: 90,
+      remainingSec: 90,
+      paused: false,
+      isOpen: false,
+      exerciseLabel: '',
+      contextExIdx: null,   // Track which exercise triggered the timer
+      intervalId: null,
+      endTimestamp: null,
+      wakeLock: null
+    };
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !timerState.wakeLock) {
+          timerState.wakeLock = await navigator.wakeLock.request('screen');
+          timerState.wakeLock.addEventListener('release', () => { timerState.wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (timerState.wakeLock) {
+          timerState.wakeLock.release();
+          timerState.wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    function findNextIncompleteSet(preferredExIdx = null) {
+      // Single source of truth: always inspects live state.activeWorkout
+      const aw = state.activeWorkout;
+      if (!aw || !aw.exercises.length) return null;
+
+      // 1) If we are in 'set' rest for a specific exercise, check its remaining incomplete sets first
+      if (preferredExIdx !== null && aw.exercises[preferredExIdx]) {
+        const ex = aw.exercises[preferredExIdx];
+        const sIdx = ex.sets.findIndex(s => !s.completed);
+        if (sIdx !== -1) {
+          const remainingAfter = ex.sets.filter((s, i) => i > sIdx && !s.completed).length;
+          return { exIdx: preferredExIdx, sIdx, ex, set: ex.sets[sIdx], isLastSetOfEx: remainingAfter === 0 };
+        }
+      }
+
+      // 2) Otherwise find the first incomplete set in the next incomplete exercise
+      const startFrom = (preferredExIdx !== null) ? preferredExIdx + 1 : 0;
+      for (let i = startFrom; i < aw.exercises.length; i++) {
+        const ex = aw.exercises[i];
+        const sIdx = ex.sets.findIndex(s => !s.completed);
+        if (sIdx !== -1) {
+          const remainingAfter = ex.sets.filter((s, idx) => idx > sIdx && !s.completed).length;
+          return { exIdx: i, sIdx, ex, set: ex.sets[sIdx], isLastSetOfEx: remainingAfter === 0 };
+        }
+      }
+
+      // 3) Wrap around from index 0 in case user skipped an earlier exercise
+      for (let i = 0; i < Math.min(startFrom, aw.exercises.length); i++) {
+        const ex = aw.exercises[i];
+        const sIdx = ex.sets.findIndex(s => !s.completed);
+        if (sIdx !== -1) {
+          const remainingAfter = ex.sets.filter((s, idx) => idx > sIdx && !s.completed).length;
+          return { exIdx: i, sIdx, ex, set: ex.sets[sIdx], isLastSetOfEx: remainingAfter === 0 };
+        }
+      }
+
+      return null; // All sets of all exercises are completed!
+    }
+
+    function startGiantTimer(mode = 'set', customSec = null, exerciseLabel = '', exIdx = null) {
+      initAudioEngine();
+      timerState.mode = mode;
+      timerState.phase = 'counting';
+      const defaultSec = mode === 'transition' ? state.settings.defaultTransitionRest : state.settings.defaultSetRest;
+      const sec = Number(customSec) > 0 ? Number(customSec) : defaultSec;
+      timerState.totalSec = sec;
+      timerState.remainingSec = sec;
+      timerState.paused = false;
+      timerState.exerciseLabel = exerciseLabel || (mode === 'transition' ? 'Sonraki Makineye Geçiş' : 'Set Arası Dinlenme');
+      timerState.contextExIdx = exIdx;
+      timerState.endTimestamp = Date.now() + sec * 1000;
+
+      requestWakeLock();
+      openGiantTimer();
+      runTimerLoop();
+    }
+
+    function openGiantTimer() {
+      initAudioEngine();
+      timerState.isOpen = true;
+      document.getElementById('timerOverlay').classList.add('open');
+      renderTimerUI();
+    }
+
+    function closeGiantTimer() {
+      timerState.isOpen = false;
+      document.getElementById('timerOverlay').classList.remove('open');
+      renderTimerUI();
+    }
+
+    function runTimerLoop() {
+      clearInterval(timerState.intervalId);
+      renderTimerUI();
+      timerState.intervalId = setInterval(() => {
+        if (timerState.phase !== 'counting' || timerState.paused) return;
+        const diff = Math.ceil((timerState.endTimestamp - Date.now()) / 1000);
+        timerState.remainingSec = Math.max(0, diff);
+
+        if (timerState.remainingSec <= 0) {
+          clearInterval(timerState.intervalId);
+          timerState.phase = 'active_set';
+          playAlertBeep();
+          releaseWakeLock();
+        }
+        renderTimerUI();
+      }, 250);
+    }
+
+    function adjustTimer(deltaSec) {
+      initAudioEngine();
+      const next = Math.max(5, timerState.remainingSec + deltaSec);
+      timerState.remainingSec = next;
+      if (next > timerState.totalSec) timerState.totalSec = next;
+      if (timerState.phase === 'counting' && !timerState.paused) {
+        timerState.endTimestamp = Date.now() + next * 1000;
+      }
+      renderTimerUI();
+    }
+
+    function togglePauseTimer() {
+      initAudioEngine();
+      if (timerState.phase !== 'counting') return;
+      if (timerState.paused) {
+        timerState.paused = false;
+        timerState.endTimestamp = Date.now() + timerState.remainingSec * 1000;
+        requestWakeLock();
+      } else {
+        timerState.paused = true;
+        releaseWakeLock();
+      }
+      renderTimerUI();
+    }
+
+    function skipRestToActiveSet() {
+      initAudioEngine();
+      clearInterval(timerState.intervalId);
+      timerState.remainingSec = 0;
+      timerState.phase = 'active_set';
+      releaseWakeLock();
+      renderTimerUI();
+    }
+
+    function handleGiantCompleteClick() {
+      initAudioEngine();
+      const prefIdx = timerState.mode === 'transition' ? (timerState.contextExIdx !== null ? timerState.contextExIdx + 1 : 0) : timerState.contextExIdx;
+      const next = findNextIncompleteSet(prefIdx);
+
+      if (!next) {
+        // All sets done -> return to list so user can finish & save
+        timerState.phase = 'idle';
+        closeGiantTimer();
+        renderApp();
+        showToast('Tüm setler tamamlandı! Antrenmanı kaydedebilirsin 🔥');
+        return;
+      }
+
+      // Mark this set completed in the single source of truth
+      next.set.completed = true;
+      saveState();
+      renderApp();
+
+      if (next.isLastSetOfEx) {
+        const transSec = next.ex.transitionRestSec || state.settings.defaultTransitionRest;
+        startGiantTimer('transition', transSec, `${next.ex.name} Bitti → Sonraki Makine`, next.exIdx);
+      } else {
+        const restSec = next.ex.setRestSec || state.settings.defaultSetRest;
+        startGiantTimer('set', restSec, `${next.ex.name} — Set ${next.sIdx + 1} Bitti`, next.exIdx);
+      }
+    }
+
+    function renderTimerUI() {
+      const overlay = document.getElementById('timerOverlay');
+      const badge = document.getElementById('timerModeBadge');
+      const countdownView = document.getElementById('timerCountdownView');
+      const activeSetView = document.getElementById('timerActiveSetView');
+      const countdownControls = document.getElementById('timerCountdownControls');
+      const digits = document.getElementById('timerDigits');
+      const banner = document.getElementById('timerAlertBanner');
+      const fill = document.getElementById('timerProgressFill');
+      const pauseBtn = document.getElementById('timerPauseBtn');
+      const exLabel = document.getElementById('timerExerciseLabel');
+
+      const headerBtn = document.getElementById('headerTimerBtn');
+      const headerTxt = document.getElementById('headerTimerText');
+      const miniBar = document.getElementById('miniTimerBar');
+      const miniMode = document.getElementById('miniTimerMode');
+      const miniLabel = document.getElementById('miniTimerLabel');
+      const miniTime = document.getElementById('miniTimerTime');
+
+      const redSec = Number(state.settings.redAlertSec) || 20;
+      const isCounting = timerState.phase === 'counting';
+      const isActiveSet = timerState.phase === 'active_set';
+      const isRed = isCounting && timerState.remainingSec > 0 && timerState.remainingSec <= redSec;
+
+      overlay.classList.toggle('red-alert', isRed);
+      overlay.classList.toggle('active-set-mode', isActiveSet);
+      overlay.classList.toggle('mode-transition', timerState.mode === 'transition');
+
+      if (isActiveSet) {
+        countdownView.style.display = 'none';
+        countdownControls.style.display = 'none';
+        activeSetView.style.display = 'flex';
+        badge.textContent = 'SETE GİR 🔥';
+        badge.className = 'timer-mode-badge ready';
+
+        const prefIdx = timerState.mode === 'transition' ? (timerState.contextExIdx !== null ? timerState.contextExIdx + 1 : 0) : timerState.contextExIdx;
+        const next = findNextIncompleteSet(prefIdx);
+        const btn = document.getElementById('giantCompleteBtn');
+
+        if (next) {
+          const setNum = next.sIdx + 1;
+          const totalSets = next.ex.sets.length;
+          document.getElementById('nextSetKicker').textContent = timerState.mode === 'transition' ? 'YENİ MAKİNE — İLK SET' : 'SIRADAKİ SET';
+          document.getElementById('nextSetTitle').textContent = next.ex.name;
+          document.getElementById('nextSetMeta').textContent = `Set ${setNum} / ${totalSets} • ${next.set.weight} kg × ${next.set.reps}`;
+
+          if (next.isLastSetOfEx) {
+            btn.classList.add('transition-cta');
+            document.getElementById('giantCompleteMain').textContent = `SON SET BİTTİ (${next.set.weight} kg × ${next.set.reps})`;
+            document.getElementById('giantCompleteSub').textContent = '→ MAKİNE GEÇİŞİ BAŞLAT';
+          } else {
+            btn.classList.remove('transition-cta');
+            document.getElementById('giantCompleteMain').textContent = `SET ${setNum} BİTTİ (${next.set.weight} kg × ${next.set.reps})`;
+            document.getElementById('giantCompleteSub').textContent = '→ DİNLENMEYİ BAŞLAT';
+          }
+        } else {
+          btn.classList.remove('transition-cta');
+          document.getElementById('nextSetKicker').textContent = 'TEBRİKLER';
+          document.getElementById('nextSetTitle').textContent = 'Tüm Setler Tamamlandı!';
+          document.getElementById('nextSetMeta').textContent = 'Listeye dönüp antrenmanı kaydedebilirsin';
+          document.getElementById('giantCompleteMain').textContent = 'ANTRENMANI BİTİRMEYE GİT';
+          document.getElementById('giantCompleteSub').textContent = '→ LİSTEYE DÖN';
+        }
+      } else {
+        countdownView.style.display = 'flex';
+        countdownControls.style.display = 'flex';
+        activeSetView.style.display = 'none';
+        badge.textContent = timerState.mode === 'transition' ? 'MAKİNE GEÇİŞİ' : 'SET DİNLENMESİ';
+        badge.className = 'timer-mode-badge ' + (timerState.mode === 'transition' ? 'transition' : 'set');
+
+        exLabel.textContent = timerState.exerciseLabel || 'Dinlenme Süresi';
+        digits.textContent = formatMMSS(timerState.remainingSec);
+        banner.textContent = isRed ? `SON ${timerState.remainingSec} SANİYE — HAZIRLAN!` : (timerState.paused ? 'DURAKLATILDI' : '');
+
+        const pct = timerState.totalSec > 0 ? Math.min(100, (timerState.remainingSec / timerState.totalSec) * 100) : 0;
+        fill.style.width = pct + '%';
+        pauseBtn.textContent = timerState.paused ? 'Devam Et' : 'Duraklat';
+      }
+
+      // Header mini pill & Floating Mini Timer Bar
+      headerBtn.className = 'header-timer-btn';
+      miniBar.className = 'mini-timer-bar';
+
+      if (isCounting) {
+        headerTxt.textContent = formatMMSS(timerState.remainingSec);
+        if (isRed) headerBtn.classList.add('running-red');
+        else if (timerState.mode === 'transition') headerBtn.classList.add('running-amber');
+        else headerBtn.classList.add('running');
+
+        if (!timerState.isOpen) {
+          miniBar.classList.add('visible');
+          if (isRed) miniBar.classList.add('red');
+          else if (timerState.mode === 'transition') miniBar.classList.add('amber');
+          miniMode.textContent = timerState.mode === 'transition' ? 'MAKİNE GEÇİŞİ' : 'SET DİNLENMESİ';
+          miniLabel.textContent = timerState.exerciseLabel || 'Tam ekrana dönmek için dokun';
+          miniTime.textContent = formatMMSS(timerState.remainingSec);
+        }
+      } else if (isActiveSet) {
+        headerTxt.textContent = 'SETE GİR!';
+        headerBtn.classList.add('running');
+        if (!timerState.isOpen && state.activeWorkout) {
+          miniBar.classList.add('visible');
+          miniMode.textContent = 'DİNLENME BİTTİ';
+          miniLabel.textContent = 'Dev set butonuna dönmek için dokun';
+          miniTime.textContent = 'HAZIR';
+        }
+      } else {
+        headerTxt.textContent = 'Sayaç';
+      }
+    }
+
+    /* ==========================================================================
+       6. TAB NAVIGATION & ROUTER
+       ========================================================================== */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderApp() {
+      const main = document.getElementById('appMain');
+      const sub = document.getElementById('headerSub');
+      sub.textContent = state.activeWorkout
+        ? `Aktif: ${state.activeWorkout.programName}`
+        : `Toplam ${state.logs.length} antrenman kayıtlı`;
+
+      if (currentTab === 'workout') main.innerHTML = renderWorkoutTab();
+      else if (currentTab === 'programs') main.innerHTML = renderProgramsTab();
+      else if (currentTab === 'progress') main.innerHTML = renderProgressTab();
+      else if (currentTab === 'coach') {
+        main.innerHTML = renderCoachTab();
+        scrollCoachToBottom();
+      }
+      else if (currentTab === 'report') main.innerHTML = renderReportTab();
+    }
+
+    /* ==========================================================================
+       7. TAB 1: ANTRENMAN (ACTIVE WORKOUT)
+       ========================================================================== */
+    function renderWorkoutTab() {
+      if (!state.activeWorkout) {
+        let html = `
+          <div class="card">
+          <h3 class="card-title mb-8">🤖 AI Koç (Gemini API) Ayarları</h3>
+          <div class="card-subtitle mb-12">Anahtar sadece bu cihazda saklanır, JSON yedeğine dahil edilmez.</div>
+          <label class="label">Gemini API Anahtarı</label>
+          <div class="flex-row">
+            <input type="password" class="input" id="settingsApiKeyInput" value="${escapeHtml(getStoredApiKey())}" placeholder="AIza...">
+            <button class="btn btn-primary btn-sm" onclick="saveApiKeyFromInput('settingsApiKeyInput')">Kaydet</button>
+          </div>
+          <div class="mt-12">
+            <label class="label">AI Modeli</label>
+            <select class="select" onchange="state.settings.geminiModel=this.value;saveState();showToast('Model güncellendi');">
+              <option value="gemini-2.5-flash" ${(s.geminiModel || 'gemini-2.5-flash') === 'gemini-2.5-flash' ? 'selected' : ''}>Gemini 2.5 Flash (Hızlı & Ücretsiz Kota Dostu)</option>
+              <option value="gemini-2.5-pro" ${s.geminiModel === 'gemini-2.5-pro' ? 'selected' : ''}>Gemini 2.5 Pro (Derin Analiz)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title mb-8">💾 Veri Yedekleme</h3>
+          <div class="card-subtitle mb-12">Tüm veriler telefonunda saklanır. Düzenli yedek alabilirsin.</div>
+          <div class="grid-2">
+            <button class="btn btn-secondary" onclick="exportBackupJSON()">⬇ Yedek İndir (JSON)</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              ⬆ Yedek Yükle
+              <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)">
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `demir_takip_yedek_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Yedek indirildi');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.programs) || !Array.isArray(parsed.logs)) return showToast('Geçersiz dosya');
+          state = Object.assign(createDefaultData(), parsed);
+          saveState();
+          renderApp();
+          showToast('Yedek yüklendi!');
+        } catch (err) {
+          showToast('Dosya okunamadı');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==========================================================================
+       11. TAB 5: AI KOÇ (LIVE WORKOUT-AWARE GEMINI CHAT)
+       ========================================================================== */
+    function formatCoachMarkdown(text) {
+      // Safe HTML escaping followed by lightweight markdown rendering
+      let safe = escapeHtml(text || '');
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;">$1</code>');
+      safe = safe.replace(/\n/g, '<br>');
+      return safe;
+    }
+
+    function buildCoachSystemPrompt() {
+      // Automatically injects live workout logs, weight-duration tiers, programs, and active session
+      const summary30 = generateAnalysisReport(30);
+      const recentLogs = state.logs.slice(0, 5).map(l => {
+        const exText = l.exercises.map(e => `${e.name}: ${e.sets.map(s => `${s.weight}kg×${s.reps}`).join(', ')}`).join(' | ');
+        return `- ${formatDateTR(l.date)} (${l.programName}, ${l.durationMin || '-'}dk, Hacim ${l.totalVolume || '-'}kg): ${exText}`;
+      }).join('\n');
+
+      let activeText = 'Şu an aktif antrenman yok.';
+      if (state.activeWorkout) {
+        const aw = state.activeWorkout;
+        activeText = `AKTİF CANLI ANTRENMAN (${aw.programName}):\n` + aw.exercises.map(e => {
+          const done = e.sets.filter(s => s.completed).map(s => `${s.weight}kg×${s.reps}`).join(', ') || 'henüz yok';
+          const todo = e.sets.filter(s => !s.completed).length;
+          return `- ${e.name} | Tamamlanan: [${done}] | Kalan set: ${todo}`;
+        }).join('\n');
+      }
+
+      const programsText = state.programs.map(p =>
+        `- ${p.name}: ${p.exercises.map(e => `${e.name} (${e.targetSets}×${e.targetReps} @ ${e.defaultWeight}kg)`).join(', ')}`
+      ).join('\n');
+
+      return [
+        `Sen kullanıcının kişisel Yüksek Performans, Spor Bilimleri Uzmanı ve Klinik Kinezyolog koçusun.`,
+        `Kullanıcı profili: 41 yaşında erkek, hedefi longevity, kas inşası ve performans optimizasyonu. Haftada 4-6 gün yüzme + fitness yapıyor.`,
+        `Üslup: %100 dürüst, analitik, net, Türkçe. Sahte motivasyon sözcükleri kullanma; salt veri, biyomekanik ve fizyolojik gerçeklik üzerinden konuş. Salonda okunacağı için kısa, net ve aksiyon odaklı ol.`,
+        `Kullanıcı antrenman verisi veya gelişim analizi istediğinde şu hiyerarşiyi kullan: 1) Bilimsel/Fizyolojik Teşhis, 2) Trend & Ağırlık Analizi, 3) Kritikler & Riskler, 4) Optimize Aksiyon Planı.`,
+        ``,
+        `=== KULLANICININ CANLI UYGULAMA VERİLERİ (OTOMATİK OKUNDU) ===`,
+        `KAYITLI PROGRAM ŞABLONLARI:\n${programsText || 'Yok'}`,
+        ``,
+        `${activeText}`,
+        ``,
+        `SON 5 ANTRENMAN DETAYI:\n${recentLogs || 'Henüz tamamlanmış kayıt yok.'}`,
+        ``,
+        `SON 30 GÜNLÜK ÖZET & AĞIRLIKTA KALMA SÜRELERİ:\n${summary30}`
+      ].join('\n');
+    }
+
+    function renderCoachTab() {
+      const apiKey = getStoredApiKey();
+
+      if (!apiKey) {
+        return `
+          <div class="card" style="border-color:rgba(16,185,129,0.45);">
+            <h2 class="card-title">🤖 AI Koç'u Aktifleştir</h2>
+            <div class="card-subtitle mt-8" style="line-height:1.5;">
+              Uygulama içinden benimle doğrudan konuşmak ve antrenman kayıtlarını otomatik analiz ettirmek için ücretsiz <strong>Gemini API Anahtarını</strong> girmen yeterli.
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+              1. Safari'de <strong>aistudio.google.com/apikey</strong> adresine git.<br>
+              2. Google hesabınla giriş yapıp <strong>Create API Key</strong> butonuna bas.<br>
+              3. Kopyaladığın anahtarı aşağıya yapıştır (sadece kendi telefonunda saklanır).
+            </div>
+            <label class="label mt-16">Gemini API Anahtarı</label>
+            <input type="password" class="input" id="onboardingApiKeyInput" placeholder="AIza...">
+            <button class="btn btn-primary btn-full mt-12" onclick="saveApiKeyFromInput('onboardingApiKeyInput')">Anahtarı Kaydet & Sohbete Başla</button>
+          </div>
+        `;
+      }
+
+      const msgs = state.chatHistory || [];
+      let messagesHtml = '';
+
+      if (!msgs.length) {
+        messagesHtml = `
+          <div class="chat-bubble model">
+            <strong>AI Koç Hazır.</strong><br>
+            Telefonundaki <strong>${state.logs.length} antrenman kaydını</strong> ve mevcut programlarını otomatik olarak görüyorum. Salonda anlık soru sorabilir veya aşağıdaki hızlı analiz butonlarından birine dokunabilirsin.
+          </div>
+        `;
+      } else {
+        messagesHtml = msgs.map(m => `
+          <div class="chat-bubble ${m.role === 'user' ? 'user' : 'model'}">
+            ${m.role === 'user' ? escapeHtml(m.text).replace(/\n/g, '<br>') : formatCoachMarkdown(m.text)}
+          </div>
+        `).join('');
+      }
+
+      if (coachIsLoading) {
+        messagesHtml += `<div class="chat-bubble model loading">Verilerin analiz ediliyor...</div>`;
+      }
+
+      return `
+        <div class="coach-shell">
+          <div class="card" style="margin-bottom:0;padding:12px 14px;">
+            <div class="flex-between">
+              <div>
+                <div style="font-weight:800;font-size:16px;">🤖 AI Koç</div>
+                <div style="font-size:11px;color:var(--emerald);">● ${state.logs.length} antrenman canlı bağlı ${state.activeWorkout ? '• Canlı antrenman okunuyor' : ''}</div>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="confirmClearCoachChat()">Temizle</button>
+            </div>
+          </div>
+
+          <div class="coach-messages" id="coachMessagesBox">
+            ${messagesHtml}
+          </div>
+
+          <div class="quick-chips">
+            <button class="quick-chip" onclick="sendQuickCoachPrompt('Son antrenmanlarımı ve ağırlık gelişimimi analiz et.')">📊 Gelişim Analizi</button>
+            <button class="quick-chip" onclick="sendQuickCoachPrompt('Hangi hareketlerde aynı kiloda takıldım, ağırlık artırmam gereken hangileri?')">⬆️ Ağırlık Artışı?</button>
+            <button class="quick-chip" onclick="sendQuickCoachPrompt('Mevcut yoğunluğuma göre Deload (yük düşürme) gerekiyor mu?')">🔋 Deload Lazım mı?</button>
+            <button class="quick-chip" onclick="sendQuickCoachPrompt('Omuz/eklem sağlığımı koruyarak programımı nasıl optimize edersin?')">🦴 Eklem & Program</button>
+          </div>
+
+          <div class="coach-input-row">
+            <textarea class="coach-textarea" id="coachInput" rows="1" placeholder="Koça sor (ör: Chest Press 25kg kolay geldi, kaça çıkayım?)"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendCoachMessage();}"></textarea>
+            <button class="btn btn-primary" style="min-height:46px;padding:0 16px;" onclick="sendCoachMessage()" ${coachIsLoading ? 'disabled' : ''}>Gönder</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveApiKeyFromInput(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const val = el.value.trim();
+      setStoredApiKey(val);
+      showToast(val ? 'API anahtarı güvenle kaydedildi 🔐' : 'API anahtarı silindi');
+      renderApp();
+    }
+
+    function scrollCoachToBottom() {
+      const box = document.getElementById('coachMessagesBox');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function confirmClearCoachChat() {
+      openModal(`
+        <h3 class="card-title mb-8">Sohbet Geçmişini Temizle?</h3>
+        <p style="color:var(--text-muted);font-size:14px;margin:0 0 16px;">Antrenman kayıtların silinmez, sadece sohbet ekranı temizlenir.</p>
+        <div class="grid-2">
+          <button class="btn btn-secondary" onclick="closeModal()">Vazgeç</button>
+          <button class="btn btn-danger" onclick="state.chatHistory=[];saveState();closeModal();renderApp();showToast('Sohbet temizlendi');">Temizle</button>
+        </div>
+      `);
+    }
+
+    function sendQuickCoachPrompt(promptText) {
+      if (coachIsLoading) return;
+      const inp = document.getElementById('coachInput');
+      if (inp) inp.value = promptText;
+      sendCoachMessage();
+    }
+
+    async function sendCoachMessage() {
+      if (coachIsLoading) return;
+      const apiKey = getStoredApiKey();
+      if (!apiKey) {
+        showToast('Önce API anahtarını girmelisin');
+        return;
+      }
+
+      const inp = document.getElementById('coachInput');
+      const text = inp ? inp.value.trim() : '';
+      if (!text) return;
+
+      if (!Array.isArray(state.chatHistory)) state.chatHistory = [];
+      state.chatHistory.push({ role: 'user', text });
+      if (inp) inp.value = '';
+      coachIsLoading = true;
+      saveState();
+      renderApp();
+
+      try {
+        const model = state.settings.geminiModel || 'gemini-2.5-flash';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        // Send last 14 messages to maintain conversation flow cleanly
+        const recentContents = state.chatHistory.slice(-14).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: buildCoachSystemPrompt() }] },
+            contents: recentContents,
+            generationConfig: { temperature: 0.5 }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const errMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
+          throw new Error(errMsg);
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'Yanıt alınamadı.';
+        state.chatHistory.push({ role: 'model', text: reply });
+      } catch (err) {
+        state.chatHistory.push({
+          role: 'model',
+          text: `⚠️ Bağlantı hatası: ${err.message}\n\n(API anahtarını **Rapor → AI Koç Ayarları** bölümünden kontrol edebilirsin.)`
+        });
+      } finally {
+        coachIsLoading = false;
+        saveState();
+        renderApp();
+      }
+    }
+
+    // Initial render
+    renderApp();
+    renderTimerUI();
+  </script>
+</body>
+</html>
