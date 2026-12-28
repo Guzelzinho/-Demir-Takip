@@ -497,7 +497,7 @@ button { cursor: pointer; border: none; background: none; }
         redWarnSec: 20,
         autoStartTimer: true,
         soundEnabled: true,
-        aiModel: "gemini-2.5-flash"
+        aiModel: "auto"
       },
       programs: [
         {
@@ -1408,7 +1408,7 @@ button { cursor: pointer; border: none; background: none; }
     }
 
     out += '<div class="row" style="justify-content:space-between;margin-bottom:8px;">';
-    out += '<span class="badge green">● Bağlı (' + esc(state.data.settings.aiModel) + ')</span>';
+    out += '<span class="badge green">● Bağlı (' + esc(state.data.settings.aiModel === "auto" ? "Otomatik Model" : state.data.settings.aiModel) + ')</span>';
     out += '<div class="row"><button class="btn btn-secondary btn-sm" data-action="clear-chat">Sohbeti Temizle</button>';
     out += '<button class="btn btn-danger btn-sm" data-action="remove-api-key">Anahtarı Değiştir</button></div></div>';
 
@@ -1651,6 +1651,66 @@ button { cursor: pointer; border: none; background: none; }
   }
 
   /* ================= AI COACH CALL ================= */
+  function scoreGeminiModel(id) {
+    var low = id.toLowerCase();
+    if (low.indexOf("gemini") !== 0) return -1;
+    var banned = ["embedding", "aqa", "tts", "image", "audio", "live", "veo", "imagen", "robotics", "computer-use", "deep-research", "vision", "bis", "2.0", "1.5", "1.0"];
+    for (var i = 0; i < banned.length; i++) {
+      if (low.indexOf(banned[i]) !== -1) return -1;
+    }
+    var score = 100;
+    var m = low.match(/gemini-(\d+)(?:\.(\d+))?/);
+    if (m) {
+      var maj = parseInt(m[1], 10) || 0;
+      var min = parseInt(m[2], 10) || 0;
+      score += maj * 100 + min * 10;
+    }
+    if (low.indexOf("flash") !== -1) score += 45;
+    if (low.indexOf("lite") !== -1) score -= 12;
+    if (low.indexOf("preview") !== -1 || low.indexOf("exp") !== -1) score -= 5;
+    if (low.indexOf("latest") !== -1) score += 20;
+    return score;
+  }
+
+  function discoverAvailableModels(apiKey) {
+    var url = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey);
+    return fetch(url)
+      .then(function(res) {
+        return res.json().then(function(json) {
+          if (!res.ok || !json || !Array.isArray(json.models)) return [];
+          var scored = [];
+          for (var i = 0; i < json.models.length; i++) {
+            var item = json.models[i];
+            var methods = item.supportedGenerationMethods || [];
+            if (methods.indexOf("generateContent") === -1) continue;
+            var id = String(item.name || "").replace(/^models\//, "");
+            var sc = scoreGeminiModel(id);
+            if (sc > 0) scored.push({ id: id, score: sc });
+          }
+          scored.sort(function(a, b) { return b.score - a.score; });
+          return scored.map(function(x) { return x.id; });
+        });
+      })
+      .catch(function() { return []; });
+  }
+
+  function buildCleanContents(history) {
+    var recent = history.slice(-12);
+    var out = [];
+    for (var i = 0; i < recent.length; i++) {
+      var m = recent[i];
+      if (!m || !m.text || m.isError) continue;
+      var role = m.role === "user" ? "user" : "model";
+      if (out.length === 0 && role !== "user") continue;
+      if (out.length > 0 && out[out.length - 1].role === role) {
+        out[out.length - 1].parts[0].text += "\n" + m.text;
+      } else {
+        out.push({ role: role, parts: [{ text: m.text }] });
+      }
+    }
+    return out;
+  }
+
   function sendAiMessage(userText) {
     var apiKey = safeRead(API_KEY_STORAGE);
     if (!apiKey) { showToast("Önce Gemini API anahtarını kaydet."); return; }
@@ -1669,12 +1729,10 @@ button { cursor: pointer; border: none; background: none; }
       "Aşağıdaki kullanıcının canlı fitness verilerini inceleyip Türkçe, somut ve veri odaklı koçluk yanıtı ver:\n\n" +
       buildReportText(90);
 
-    var contents = state.data.chatHistory.slice(-10).map(function(m) {
-      return { role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] };
-    });
+    var contents = buildCleanContents(state.data.chatHistory);
 
-    function callModel(modelName, allowFallback) {
-      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + encodeURIComponent(apiKey);
+    function requestModel(modelName) {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(apiKey);
       return fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1685,31 +1743,71 @@ button { cursor: pointer; border: none; background: none; }
       }).then(function(res) {
         return res.json().then(function(json) {
           if (!res.ok) {
-            if (allowFallback && modelName !== "gemini-2.0-flash") {
-              return callModel("gemini-2.0-flash", false);
-            }
             var errMsg = (json && json.error && json.error.message) ? json.error.message : ("HTTP " + res.status);
-            throw new Error(errMsg);
+            var e = new Error(modelName + ": " + errMsg);
+            e.status = res.status;
+            throw e;
           }
           var reply = "";
           if (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) {
             reply = json.candidates[0].content.parts.map(function(p) { return p.text || ""; }).join("");
           }
-          return reply || "Yanıt alınamadı.";
+          return { model: modelName, reply: reply || "Yanıt alınamadı." };
         });
       });
     }
 
-    callModel(state.data.settings.aiModel || "gemini-2.5-flash", true)
-      .then(function(reply) {
-        state.data.chatHistory.push({ role: "ai", text: reply });
+    function tryListSequentially(list, idx, firstErr) {
+      if (idx >= list.length) {
+        throw firstErr || new Error("Uygun Gemini modeli bulunamadı.");
+      }
+      return requestModel(list[idx]).catch(function(err) {
+        return tryListSequentially(list, idx + 1, firstErr || err);
+      });
+    }
+
+    var savedModel = state.data.settings.aiModel || "auto";
+    var shouldTrySavedFirst = savedModel && savedModel !== "auto" && savedModel !== "gemini-2.0-flash";
+
+    var pipeline;
+    if (shouldTrySavedFirst) {
+      pipeline = requestModel(savedModel).catch(function(savedErr) {
+        return discoverAvailableModels(apiKey).then(function(liveModels) {
+          var fallbacks = liveModels.concat(["gemini-flash-latest", "gemini-3.0-flash", "gemini-2.5-flash"]);
+          var unique = [];
+          for (var i = 0; i < fallbacks.length; i++) {
+            var m = fallbacks[i];
+            if (m && m !== savedModel && unique.indexOf(m) === -1) unique.push(m);
+          }
+          return tryListSequentially(unique.slice(0, 6), 0, savedErr);
+        });
+      });
+    } else {
+      pipeline = discoverAvailableModels(apiKey).then(function(liveModels) {
+        var list = liveModels.concat(["gemini-flash-latest", "gemini-3.0-flash", "gemini-2.5-flash"]);
+        var unique = [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && unique.indexOf(list[i]) === -1) unique.push(list[i]);
+        }
+        return tryListSequentially(unique.slice(0, 6), 0, null);
+      });
+    }
+
+    pipeline
+      .then(function(result) {
+        if (result.model) state.data.settings.aiModel = result.model;
+        state.data.chatHistory.push({ role: "ai", text: result.reply });
         state.aiBusy = false;
         saveData();
         render();
         scrollChatBottom();
       })
       .catch(function(err) {
-        state.data.chatHistory.push({ role: "ai", text: "Bağlantı hatası: " + err.message + "\n(API anahtarını ve internet bağlantını kontrol et.)" });
+        state.data.chatHistory.push({
+          role: "ai",
+          isError: true,
+          text: "Bağlantı hatası: " + err.message + "\n(API anahtarını veya internet bağlantını kontrol et.)"
+        });
         state.aiBusy = false;
         saveData();
         render();
