@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Demir Takip">
 <meta name="theme-color" content="#0b1120">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1120'/%3E%3Crect x='20' y='20' width='140' height='140' rx='32' fill='%2310b981'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%230b1120'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=35">
+<link rel="apple-touch-icon" href="icon.png?v=35">
+<link rel="icon" type="image/png" href="icon.png?v=35">
 <title>Demir Takip — Fitness Antrenman Takibi</title>
 <style>
 :root {
@@ -50,16 +52,20 @@ button { cursor: pointer; border: none; background: none; }
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
-.ios-standalone .app-header {
-  padding-top: max(54px, calc(14px + var(--safe-top)));
-}
+
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-logo {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  width: 40px; height: 40px; border-radius: 11px;
+  background: #f4f0e5;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 900; font-size: 20px; color: #052e16;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  font-weight: 900; font-size: 17px; color: #111827;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+.brand-logo img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
 }
 .brand-title { font-weight: 800; font-size: 17px; line-height: 1.15; }
 .brand-sub { font-size: 11.5px; color: var(--muted); }
@@ -364,7 +370,7 @@ button { cursor: pointer; border: none; background: none; }
 
 <header class="app-header">
   <div class="brand">
-    <div class="brand-logo">D</div>
+    <div class="brand-logo"><img src="icon.png?v=35" alt="SG" onerror="this.style.display='none';this.parentNode.textContent='SG';"></div>
     <div>
       <div class="brand-title">Demir Takip</div>
       <div class="brand-sub" id="headerSub">Fitness Antrenman Takibi</div>
@@ -512,7 +518,7 @@ button { cursor: pointer; border: none; background: none; }
         autoStartTimer: true,
         soundEnabled: true,
         aiModel: "auto",
-        appVer: 34
+        appVer: 35
       },
       programs: [
         {
@@ -547,12 +553,12 @@ button { cursor: pointer; border: none; background: none; }
       if (!Array.isArray(parsed.programs)) parsed.programs = def.programs;
       if (!Array.isArray(parsed.logs)) parsed.logs = [];
       if (!Array.isArray(parsed.chatHistory)) parsed.chatHistory = [];
-      if ((parsed.settings.appVer || 0) < 34) {
+      if ((parsed.settings.appVer || 0) < 35) {
         var mOld = String(parsed.settings.aiModel || "");
         if (!mOld || mOld.indexOf("2.0") !== -1 || mOld.indexOf("2.5") !== -1) {
           parsed.settings.aiModel = "auto";
         }
-        parsed.settings.appVer = 33;
+        parsed.settings.appVer = 35;
       }
       return parsed;
     } catch (e) {
@@ -1158,7 +1164,7 @@ button { cursor: pointer; border: none; background: none; }
     if (state.data.activeWorkout) {
       sub.textContent = "Aktif: " + state.data.activeWorkout.programName;
     } else {
-      sub.textContent = "Toplam " + state.data.logs.length + " antrenman • v3.4";
+      sub.textContent = "Toplam " + state.data.logs.length + " antrenman • v3.5";
     }
   }
 
