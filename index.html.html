@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Demir Takip">
+<meta name="theme-color" content="#0b1120">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1120'/%3E%3Crect x='20' y='20' width='140' height='140' rx='32' fill='%2310b981'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%230b1120'%3ED%3C/text%3E%3C/svg%3E">
+<title>Demir Takip — Fitness Antrenman Takibi</title>
+<style>
+:root {
+  --bg: #0b1120;
+  --bg2: #11192c;
+  --card: #162036;
+  --card2: #1d2a45;
+  --border: #263554;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --green: #10b981;
+  --green-dark: #059669;
+  --green-soft: rgba(16, 185, 129, 0.16);
+  --orange: #f59e0b;
+  --orange-soft: rgba(245, 158, 11, 0.16);
+  --red: #ef4444;
+  --red-soft: rgba(239, 68, 68, 0.18);
+  --blue: #38bdf8;
+  --blue-soft: rgba(56, 189, 248, 0.15);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100%; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+/* Header */
+.app-header {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  background: rgba(11, 17, 32, 0.94);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 20px; color: #052e16;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+.brand-title { font-weight: 800; font-size: 17px; line-height: 1.15; }
+.brand-sub { font-size: 11.5px; color: var(--muted); }
+.hdr-timer-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--card2); border: 1px solid var(--border);
+  padding: 8px 13px; border-radius: 999px;
+  font-weight: 700; font-size: 13.5px; color: var(--text);
+}
+.hdr-timer-btn.running {
+  background: var(--green-soft); border-color: var(--green); color: var(--green);
+}
+.hdr-timer-btn.warn {
+  background: var(--red-soft); border-color: var(--red); color: #fca5a5;
+}
+
+/* Main Content */
+.app-main {
+  padding: 14px 14px calc(128px + var(--safe-bottom));
+  max-width: 680px; margin: 0 auto;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  padding: 8px 8px calc(8px + var(--safe-bottom));
+  background: rgba(11, 17, 32, 0.96);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 7px 2px; border-radius: 12px;
+  color: var(--muted); font-size: 11px; font-weight: 600;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-btn .ico { font-size: 19px; line-height: 1; }
+.nav-btn.active {
+  background: var(--green-soft); color: var(--green);
+}
+
+/* Mini Timer Bar */
+.mini-timer {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(74px + var(--safe-bottom)); z-index: 48;
+  max-width: 656px; margin: 0 auto;
+  display: none; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px; border-radius: 14px;
+  background: #13283d; border: 1.5px solid var(--green);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+}
+.mini-timer.show { display: flex; }
+.mini-timer.warn { background: #450a0a; border-color: var(--red); animation: pulseRed 0.9s infinite; }
+.mini-timer.ready { background: #064e3b; border-color: var(--green); }
+.mini-timer-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mini-timer-time { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.mini-timer-label { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-timer-open {
+  background: var(--green); color: #052e16; font-weight: 800; font-size: 12.5px;
+  padding: 7px 12px; border-radius: 10px; flex-shrink: 0;
+}
+
+/* Cards & UI Elements */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; margin-bottom: 12px;
+}
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+}
+.sec-title { font-size: 18px; font-weight: 800; margin: 0 0 10px; }
+.sec-sub { font-size: 13px; color: var(--muted); margin: -6px 0 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700;
+  background: var(--card2); color: var(--muted); border: 1px solid var(--border);
+}
+.badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.35); }
+.badge.orange { background: var(--orange-soft); color: var(--orange); border-color: rgba(245,158,11,0.35); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(56,189,248,0.35); }
+.badge.red { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 16px; border-radius: 12px;
+  font-weight: 700; font-size: 14px;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--green); color: #052e16; }
+.btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+.btn-orange { background: var(--orange); color: #1c1917; }
+.btn-danger { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+.btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+.btn-block { width: 100%; }
+
+.input, .select, .textarea {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 11px; padding: 10px 12px; font-size: 15px; color: var(--text);
+  outline: none;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--green); }
+.textarea { resize: vertical; min-height: 76px; }
+.label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+/* Exercise Card & Sets */
+.ex-name-btn {
+  text-align: left; padding: 0; font-size: 16.5px; font-weight: 800; color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ex-name-btn .hint { font-size: 12px; color: var(--blue); font-weight: 700; }
+.ghost-line {
+  font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4;
+}
+.ghost-line strong { color: #cbd5e1; }
+.set-table-head {
+  display: grid; grid-template-columns: 36px 1fr 1fr 56px 32px; gap: 6px;
+  font-size: 11px; font-weight: 700; color: var(--muted); text-align: center;
+  padding: 6px 2px 4px;
+}
+.set-row {
+  display: grid; grid-template-columns: 36px 1fr 1fr 56px 32px; gap: 6px;
+  align-items: center; padding: 5px 2px; border-radius: 10px;
+}
+.set-row.done { background: rgba(16, 185, 129, 0.11); }
+.set-num {
+  text-align: center; font-weight: 800; font-size: 13px; color: var(--muted);
+}
+.set-row.done .set-num { color: var(--green); }
+.set-input {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 9px; padding: 9px 6px; text-align: center;
+  font-size: 16px; font-weight: 700; color: var(--text);
+}
+.set-input:focus { border-color: var(--green); outline: none; }
+.set-check {
+  height: 40px; border-radius: 10px;
+  background: var(--card2); border: 1.5px solid var(--border);
+  color: var(--muted); font-size: 19px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.set-check.done {
+  background: var(--green); border-color: var(--green); color: #052e16;
+}
+.set-del {
+  height: 36px; border-radius: 8px; color: var(--muted); font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ex-footer {
+  display: flex; gap: 8px; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid rgba(38, 53, 84, 0.7); flex-wrap: wrap;
+}
+
+/* Stats & Charts */
+.stat-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px;
+}
+.stat-val { font-size: 22px; font-weight: 900; color: var(--text); margin-top: 2px; }
+.stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.chart-wrap {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 10px; overflow: hidden;
+}
+.stage-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 10px; border-radius: 10px; background: var(--bg2);
+  margin-bottom: 6px; font-size: 13px;
+}
+
+/* Fullscreen Dev Timer */
+.timer-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; flex-direction: column; justify-content: space-between;
+  padding: calc(18px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
+  background: #070d19; color: #fff;
+  transition: background 0.25s;
+}
+.timer-overlay.open { display: flex; }
+.timer-overlay.warn {
+  background: #991b1b;
+  animation: flashBg 0.85s infinite;
+}
+.timer-overlay.ready {
+  background: #064e3b;
+}
+@keyframes flashBg {
+  0%, 100% { background: #b91c1c; }
+  50% { background: #dc2626; }
+}
+@keyframes pulseRed {
+  0%, 100% { border-color: #ef4444; }
+  50% { border-color: #fca5a5; }
+}
+.timer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.timer-mode-pill {
+  padding: 7px 14px; border-radius: 999px; font-weight: 800; font-size: 13px;
+  background: rgba(255,255,255,0.14); letter-spacing: 0.4px;
+}
+.timer-center {
+  text-align: center; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; flex: 1; gap: 12px;
+}
+.timer-digits {
+  font-size: clamp(82px, 24vw, 136px);
+  font-weight: 900; line-height: 1; letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+.timer-sub-info {
+  font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.9);
+  max-width: 340px; line-height: 1.35;
+}
+.giant-action-btn {
+  width: 100%; max-width: 440px; min-height: 118px;
+  padding: 20px 18px; border-radius: 22px;
+  background: var(--green); color: #052e16;
+  font-size: 21px; font-weight: 900; line-height: 1.25;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.giant-action-btn.orange { background: var(--orange); color: #1c1917; }
+.giant-action-sub { font-size: 14px; font-weight: 700; opacity: 0.85; }
+.timer-controls { display: flex; flex-direction: column; gap: 10px; max-width: 460px; width: 100%; margin: 0 auto; }
+.t-btn {
+  padding: 13px 10px; border-radius: 13px; font-weight: 800; font-size: 14px;
+  background: rgba(255,255,255,0.13); color: #fff; text-align: center;
+}
+.t-btn.active { background: #fff; color: #0b1120; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(24px + var(--safe-bottom));
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 17px; font-weight: 800; }
+
+/* AI Chat */
+.chat-box {
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 240px; max-height: 52vh; overflow-y: auto;
+  padding: 10px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; margin-bottom: 10px;
+}
+.msg {
+  padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+  white-space: pre-wrap; word-break: break-word; max-width: 92%;
+}
+.msg.user { align-self: flex-end; background: var(--green); color: #052e16; font-weight: 600; }
+.msg.ai { align-self: flex-start; background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.chip {
+  white-space: nowrap; padding: 7px 11px; border-radius: 999px;
+  background: var(--card2); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; color: #cbd5e1;
+}
+
+/* Toast & Error Banner */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  top: calc(68px + var(--safe-top)); z-index: 150;
+  background: #0f172a; border: 1.5px solid var(--green); color: #fff;
+  padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; max-width: 90vw; text-align: center;
+}
+.toast.show { display: block; }
+.err-banner {
+  display: none; background: #7f1d1d; color: #fecaca;
+  padding: 10px 14px; font-size: 12.5px; border-bottom: 1px solid #ef4444;
+}
+.empty-state {
+  text-align: center; padding: 28px 16px; color: var(--muted); font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<div id="errBanner" class="err-banner"></div>
+<div id="toast" class="toast"></div>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-logo">D</div>
+    <div>
+      <div class="brand-title">Demir Takip</div>
+      <div class="brand-sub" id="headerSub">Fitness Antrenman Takibi</div>
+    </div>
+  </div>
+  <button class="hdr-timer-btn" id="hdrTimerBtn" data-action="open-timer">
+    <span>⏱</span><span id="hdrTimerText">Sayaç</span>
+  </button>
+</header>
+
+<main class="app-main" id="appMain">
+  <div class="card">Yükleniyor...</div>
+</main>
+
+<!-- Mini Timer Bar -->
+<div class="mini-timer" id="miniTimer">
+  <div class="mini-timer-left" data-action="open-timer">
+    <div class="mini-timer-time" id="miniTimerTime">01:30</div>
+    <div class="mini-timer-label" id="miniTimerLabel">Set Dinlenmesi</div>
+  </div>
+  <button class="mini-timer-open" data-action="open-timer">Büyüt</button>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-tab="workout"><span class="ico">🏋️</span><span>Antrenman</span></button>
+  <button class="nav-btn" data-tab="programs"><span class="ico">📋</span><span>Program</span></button>
+  <button class="nav-btn" data-tab="progress"><span class="ico">📈</span><span>Gelişim</span></button>
+  <button class="nav-btn" data-tab="coach"><span class="ico">🤖</span><span>AI Koç</span></button>
+  <button class="nav-btn" data-tab="report"><span class="ico">⚙️</span><span>Rapor</span></button>
+</nav>
+
+<!-- Fullscreen Dev Timer Overlay -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-top">
+    <div class="timer-mode-pill" id="timerModePill">SET DİNLENMESİ</div>
+    <div class="row">
+      <button class="t-btn" style="padding:8px 12px;font-size:13px;" data-action="test-sound">🔊 Ses</button>
+      <button class="t-btn" style="padding:8px 12px;font-size:13px;" data-action="minimize-timer">Küçült / Liste</button>
+    </div>
+  </div>
+
+  <div class="timer-center" id="timerCenter">
+    <div class="timer-digits" id="timerDigits">01:30</div>
+    <div class="timer-sub-info" id="timerSubInfo">Dinlenme devam ediyor</div>
+    <div id="giantBtnContainer" style="width:100%;display:none;justify-content:center;"></div>
+  </div>
+
+  <div class="timer-controls">
+    <div class="grid3">
+      <button class="t-btn" data-action="timer-adjust" data-sec="-15">-15 sn</button>
+      <button class="t-btn" data-action="timer-adjust" data-sec="15">+15 sn</button>
+      <button class="t-btn" data-action="timer-adjust" data-sec="30">+30 sn</button>
+    </div>
+    <div class="grid2">
+      <button class="t-btn" id="btnModeSet" data-action="timer-start-mode" data-mode="set">Set Dinlenmesi</button>
+      <button class="t-btn" id="btnModeMachine" data-action="timer-start-mode" data-mode="machine">Makine Geçişi</button>
+    </div>
+    <div class="grid2">
+      <button class="t-btn" id="btnTimerPause" data-action="timer-toggle-pause">Duraklat</button>
+      <button class="t-btn" data-action="timer-skip">Dinlenmeyi Atla →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Detay</div>
+      <button class="btn btn-secondary btn-sm" data-action="close-modal">Kapat ✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // Global error handler so issues never stay silent
+  window.onerror = function(msg, url, line) {
+    var b = document.getElementById("errBanner");
+    if (b) {
+      b.style.display = "block";
+      b.textContent = "Hata: " + msg + " (Satır " + line + ")";
+    }
+  };
+
+  var STORAGE_KEY = "demir_takip_v3_data";
+  var API_KEY_STORAGE = "demir_takip_gemini_apikey";
+
+  function safeRead(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeWrite(key, val) {
+    try { window.localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function safeRemove(key) {
+    try { window.localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function uid() {
+    return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtDateTR(iso) {
+    if (!iso) return "-";
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" });
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function defaultData() {
+    return {
+      settings: {
+        setRestSec: 90,
+        machineRestSec: 150,
+        redWarnSec: 20,
+        autoStartTimer: true,
+        soundEnabled: true,
+        aiModel: "gemini-2.5-flash"
+      },
+      programs: [
+        {
+          id: "prog_fullbody_a",
+          name: "Full Body — Program A",
+          note: "Makine + serbest ağırlık kontrollü tempo (3x10)",
+          exercises: [
+            { id: "ex_1", name: "Leg Extension", sets: 3, reps: 10, weight: 20 },
+            { id: "ex_2", name: "Leg Curl", sets: 3, reps: 10, weight: 20 },
+            { id: "ex_3", name: "Lat Pulldown", sets: 3, reps: 10, weight: 30 },
+            { id: "ex_4", name: "Chest Press", sets: 3, reps: 10, weight: 25 },
+            { id: "ex_5", name: "Dumbbell Biceps Curl", sets: 3, reps: 10, weight: 8 },
+            { id: "ex_6", name: "Triceps Machine", sets: 3, reps: 10, weight: 15 },
+            { id: "ex_7", name: "Assisted Dumbbell Row", sets: 3, reps: 10, weight: 8 }
+          ]
+        }
+      ],
+      logs: [],
+      activeWorkout: null,
+      chatHistory: []
+    };
+  }
+
+  function loadData() {
+    var raw = safeRead(STORAGE_KEY);
+    if (!raw) return defaultData();
+    try {
+      var parsed = JSON.parse(raw);
+      var def = defaultData();
+      if (!parsed || typeof parsed !== "object") return def;
+      parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
+      if (!Array.isArray(parsed.programs)) parsed.programs = def.programs;
+      if (!Array.isArray(parsed.logs)) parsed.logs = [];
+      if (!Array.isArray(parsed.chatHistory)) parsed.chatHistory = [];
+      return parsed;
+    } catch (e) {
+      return defaultData();
+    }
+  }
+
+  var state = {
+    data: loadData(),
+    tab: "workout",
+    selectedProgressEx: "",
+    reportDays: 30,
+    aiBusy: false,
+    timer: {
+      open: false,
+      running: false,
+      paused: false,
+      readyForNext: false,
+      mode: "set",
+      totalSec: 90,
+      remainingSec: 90,
+      endTime: 0,
+      warnPlayed: false,
+      endPlayed: false,
+      intervalId: null
+    }
+  };
+
+  function saveData() {
+    safeWrite(STORAGE_KEY, JSON.stringify(state.data));
+  }
+
+  var toastTimeout = null;
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(function() { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ================= SOUND ENGINE (iOS + AirPods Friendly) ================= */
+  var audioUnlocked = false;
+  var audioCtx = null;
+  var beepAudioEl = null;
+  var warnAudioEl = null;
+
+  function buildWavDataUri(tones) {
+    var sampleRate = 22050;
+    var totalSamples = 0;
+    for (var i = 0; i < tones.length; i++) {
+      totalSamples += Math.floor(sampleRate * tones[i].dur);
+    }
+    var buffer = new ArrayBuffer(44 + totalSamples * 2);
+    var view = new DataView(buffer);
+    function writeStr(off, s) {
+      for (var k = 0; k < s.length; k++) view.setUint8(off + k, s.charCodeAt(k));
+    }
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + totalSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, totalSamples * 2, true);
+
+    var pos = 44;
+    for (var t = 0; t < tones.length; t++) {
+      var freq = tones[t].freq;
+      var dur = tones[t].dur;
+      var vol = tones[t].vol || 0.7;
+      var count = Math.floor(sampleRate * dur);
+      for (var n = 0; n < count; n++) {
+        var sample = 0;
+        if (freq > 0) {
+          var env = 1;
+          var fade = Math.min(400, count / 4);
+          if (n < fade) env = n / fade;
+          else if (n > count - fade) env = (count - n) / fade;
+          sample = Math.sin(2 * Math.PI * freq * (n / sampleRate)) * vol * env;
+        }
+        view.setInt16(pos, Math.max(-1, Math.min(1, sample)) * 32767, true);
+        pos += 2;
+      }
+    }
+    var bytes = new Uint8Array(buffer);
+    var bin = "";
+    for (var b = 0; b < bytes.length; b++) bin += String.fromCharCode(bytes[b]);
+    return "data:audio/wav;base64," + btoa(bin);
+  }
+
+  function initAudioElements() {
+    if (!beepAudioEl) {
+      beepAudioEl = new Audio(buildWavDataUri([
+        { freq: 880, dur: 0.14, vol: 0.85 },
+        { freq: 0, dur: 0.08, vol: 0 },
+        { freq: 880, dur: 0.14, vol: 0.85 },
+        { freq: 0, dur: 0.08, vol: 0 },
+        { freq: 1175, dur: 0.30, vol: 0.9 }
+      ]));
+      beepAudioEl.preload = "auto";
+    }
+    if (!warnAudioEl) {
+      warnAudioEl = new Audio(buildWavDataUri([
+        { freq: 660, dur: 0.10, vol: 0.65 },
+        { freq: 0, dur: 0.08, vol: 0 },
+        { freq: 660, dur: 0.10, vol: 0.65 }
+      ]));
+      warnAudioEl.preload = "auto";
+    }
+  }
+
+  function unlockAudio() {
+    try {
+      if (navigator && navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+    initAudioElements();
+    if (!audioUnlocked) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          audioCtx = audioCtx || new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+      } catch (e) {}
+      try {
+        var silent = new Audio(buildWavDataUri([{ freq: 0, dur: 0.04, vol: 0 }]));
+        var p = silent.play();
+        if (p && p.catch) p.catch(function() {});
+      } catch (e) {}
+      audioUnlocked = true;
+    }
+  }
+
+  function playAlertSound(kind) {
+    if (!state.data.settings.soundEnabled) return;
+    unlockAudio();
+    var played = false;
+    try {
+      var el = kind === "warn" ? warnAudioEl : beepAudioEl;
+      if (el) {
+        el.currentTime = 0;
+        var p = el.play();
+        if (p && p.catch) p.catch(function() { playWebAudioFallback(kind); });
+        played = true;
+      }
+    } catch (e) {}
+    if (!played) playWebAudioFallback(kind);
+    try { if (navigator.vibrate) navigator.vibrate(kind === "warn" ? [120] : [200, 100, 250]); } catch (e) {}
+  }
+
+  function playWebAudioFallback(kind) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var now = audioCtx.currentTime;
+      var notes = kind === "warn" ? [660, 660] : [880, 880, 1175];
+      for (var i = 0; i < notes.length; i++) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.frequency.value = notes[i];
+        gain.gain.setValueAtTime(0.25, now + i * 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.2 + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.2);
+        osc.stop(now + i * 0.2 + 0.17);
+      }
+    } catch (e) {}
+  }
+
+  /* ================= ANALYTICS & HISTORY HELPERS ================= */
+  function normalizeName(n) {
+    return String(n || "").trim().toLowerCase();
+  }
+
+  function getExerciseHistory(exName) {
+    var key = normalizeName(exName);
+    var entries = [];
+    var logs = state.data.logs.slice().sort(function(a, b) {
+      return new Date(a.date) - new Date(b.date);
+    });
+    for (var i = 0; i < logs.length; i++) {
+      var log = logs[i];
+      var exList = log.exercises || [];
+      for (var j = 0; j < exList.length; j++) {
+        var ex = exList[j];
+        if (normalizeName(ex.name) === key) {
+          var doneSets = (ex.sets || []).filter(function(s) { return s.done; });
+          if (doneSets.length === 0) continue;
+          var maxW = 0;
+          var totalVol = 0;
+          var totalReps = 0;
+          for (var k = 0; k < doneSets.length; k++) {
+            var w = parseFloat(doneSets[k].weight) || 0;
+            var r = parseInt(doneSets[k].reps, 10) || 0;
+            if (w > maxW) maxW = w;
+            totalVol += w * r;
+            totalReps += r;
+          }
+          entries.push({
+            date: log.date,
+            programName: log.programName,
+            sets: doneSets,
+            maxWeight: maxW,
+            volume: Math.round(totalVol),
+            totalReps: totalReps
+          });
+        }
+      }
+    }
+    return entries;
+  }
+
+  function getWeightStages(entries) {
+    if (!entries.length) return [];
+    var stages = [];
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var last = stages[stages.length - 1];
+      if (!last || last.weight !== e.maxWeight) {
+        stages.push({
+          weight: e.maxWeight,
+          count: 1,
+          startDate: e.date,
+          endDate: e.date
+        });
+      } else {
+        last.count += 1;
+        last.endDate = e.date;
+      }
+    }
+    for (var s = 0; s < stages.length; s++) {
+      var d1 = new Date(stages[s].startDate);
+      var d2 = new Date(stages[s].endDate);
+      var diffDays = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+      stages[s].days = diffDays;
+    }
+    return stages;
+  }
+
+  function getCurrentWeightStreak(exName) {
+    var entries = getExerciseHistory(exName);
+    if (!entries.length) return null;
+    var last = entries[entries.length - 1];
+    var stages = getWeightStages(entries);
+    var curr = stages[stages.length - 1];
+    var daysSinceStart = Math.max(1, Math.round((new Date() - new Date(curr.startDate)) / 86400000) + 1);
+    return {
+      lastSetsCount: last.sets.length,
+      lastReps: last.sets[0] ? last.sets[0].reps : 0,
+      lastWeight: last.maxWeight,
+      lastDate: last.date,
+      sessionsAtWeight: curr.count,
+      daysAtWeight: daysSinceStart
+    };
+  }
+
+  function getAllExerciseNames() {
+    var map = {};
+    var list = [];
+    function add(name) {
+      var trimmed = String(name || "").trim();
+      var k = normalizeName(trimmed);
+      if (k && !map[k]) {
+        map[k] = true;
+        list.push(trimmed);
+      }
+    }
+    state.data.programs.forEach(function(p) {
+      (p.exercises || []).forEach(function(e) { add(e.name); });
+    });
+    state.data.logs.forEach(function(l) {
+      (l.exercises || []).forEach(function(e) { add(e.name); });
+    });
+    if (state.data.activeWorkout) {
+      (state.data.activeWorkout.exercises || []).forEach(function(e) { add(e.name); });
+    }
+    return list;
+  }
+
+  function getProgramLogs(progId, progName) {
+    return state.data.logs.filter(function(l) {
+      return l.programId === progId || (progName && l.programName === progName);
+    }).sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
+  }
+
+  function getNextPendingSet() {
+    var aw = state.data.activeWorkout;
+    if (!aw || !aw.exercises) return null;
+    for (var i = 0; i < aw.exercises.length; i++) {
+      var ex = aw.exercises[i];
+      for (var j = 0; j < ex.sets.length; j++) {
+        if (!ex.sets[j].done) {
+          var remainingInEx = 0;
+          for (var r = j; r < ex.sets.length; r++) {
+            if (!ex.sets[r].done) remainingInEx++;
+          }
+          return {
+            exIdx: i,
+            setIdx: j,
+            exName: ex.name,
+            setNum: j + 1,
+            totalSets: ex.sets.length,
+            weight: ex.sets[j].weight,
+            reps: ex.sets[j].reps,
+            isLastSetOfEx: remainingInEx === 1
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  /* ================= TIMER LOGIC ================= */
+  function startTimer(mode, customSec) {
+    unlockAudio();
+    var t = state.timer;
+    var sec = customSec != null ? customSec : (mode === "machine" ? state.data.settings.machineRestSec : state.data.settings.setRestSec);
+    t.mode = mode || "set";
+    t.totalSec = sec;
+    t.remainingSec = sec;
+    t.endTime = Date.now() + sec * 1000;
+    t.running = true;
+    t.paused = false;
+    t.readyForNext = false;
+    t.warnPlayed = false;
+    t.endPlayed = false;
+    t.open = true;
+
+    if (t.intervalId) clearInterval(t.intervalId);
+    t.intervalId = setInterval(tickTimer, 250);
+    updateTimerUI();
+  }
+
+  function tickTimer() {
+    var t = state.timer;
+    if (!t.running || t.paused) return;
+    var rem = (t.endTime - Date.now()) / 1000;
+    t.remainingSec = Math.max(0, rem);
+
+    var warnLimit = state.data.settings.redWarnSec || 20;
+    if (t.remainingSec > 0 && t.remainingSec <= warnLimit && !t.warnPlayed && t.totalSec > warnLimit) {
+      t.warnPlayed = true;
+      playAlertSound("warn");
+    }
+
+    if (t.remainingSec <= 0) {
+      t.remainingSec = 0;
+      t.running = false;
+      t.paused = false;
+      t.readyForNext = true;
+      clearInterval(t.intervalId);
+      t.intervalId = null;
+      if (!t.endPlayed) {
+        t.endPlayed = true;
+        playAlertSound("end");
+      }
+    }
+    updateTimerUI();
+  }
+
+  function adjustTimer(delta) {
+    unlockAudio();
+    var t = state.timer;
+    if (t.readyForNext) {
+      startTimer(t.mode, Math.max(15, delta > 0 ? delta : 30));
+      return;
+    }
+    if (t.running && !t.paused) {
+      t.endTime += delta * 1000;
+      var rem = (t.endTime - Date.now()) / 1000;
+      if (rem < 5) {
+        t.endTime = Date.now() + 5000;
+        rem = 5;
+      }
+      t.remainingSec = rem;
+      if (rem > (state.data.settings.redWarnSec || 20)) t.warnPlayed = false;
+    } else {
+      t.remainingSec = Math.max(5, t.remainingSec + delta);
+    }
+    updateTimerUI();
+  }
+
+  function togglePauseTimer() {
+    var t = state.timer;
+    if (t.readyForNext) {
+      startTimer(t.mode);
+      return;
+    }
+    if (!t.running) {
+      startTimer(t.mode, Math.max(10, Math.ceil(t.remainingSec)));
+      return;
+    }
+    if (t.paused) {
+      t.paused = false;
+      t.endTime = Date.now() + t.remainingSec * 1000;
+    } else {
+      t.paused = true;
+    }
+    updateTimerUI();
+  }
+
+  function skipTimerToReady() {
+    var t = state.timer;
+    if (t.intervalId) clearInterval(t.intervalId);
+    t.intervalId = null;
+    t.running = false;
+    t.paused = false;
+    t.remainingSec = 0;
+    t.readyForNext = true;
+    updateTimerUI();
+  }
+
+  function updateTimerUI() {
+    var t = state.timer;
+    var overlay = document.getElementById("timerOverlay");
+    var mini = document.getElementById("miniTimer");
+    var hdrBtn = document.getElementById("hdrTimerBtn");
+    var hdrTxt = document.getElementById("hdrTimerText");
+    var digits = document.getElementById("timerDigits");
+    var pill = document.getElementById("timerModePill");
+    var sub = document.getElementById("timerSubInfo");
+    var giantBox = document.getElementById("giantBtnContainer");
+    var btnPause = document.getElementById("btnTimerPause");
+    var btnModeSet = document.getElementById("btnModeSet");
+    var btnModeMachine = document.getElementById("btnModeMachine");
+
+    var warnLimit = state.data.settings.redWarnSec || 20;
+    var isWarn = t.running && !t.paused && t.remainingSec > 0 && t.remainingSec <= warnLimit;
+
+    overlay.classList.toggle("open", t.open);
+    overlay.classList.toggle("warn", isWarn);
+    overlay.classList.toggle("ready", t.readyForNext);
+
+    pill.textContent = t.mode === "machine" ? "🔄 MAKİNE GEÇİŞİ" : "⏱ SET DİNLENMESİ";
+    btnModeSet.classList.toggle("active", t.mode === "set");
+    btnModeMachine.classList.toggle("active", t.mode === "machine");
+    btnModeSet.textContent = "Set (" + state.data.settings.setRestSec + " sn)";
+    btnModeMachine.textContent = "Makine Geçişi (" + state.data.settings.machineRestSec + " sn)";
+
+    if (t.readyForNext) {
+      var next = getNextPendingSet();
+      digits.textContent = "SETE GİR!";
+      digits.style.fontSize = "clamp(46px, 14vw, 72px)";
+      if (next) {
+        sub.textContent = next.exName + " — Set " + next.setNum + "/" + next.totalSets + " (" + next.weight + " kg × " + next.reps + ")";
+        giantBox.style.display = "flex";
+        var isLast = next.isLastSetOfEx;
+        giantBox.innerHTML =
+          '<button class="giant-action-btn ' + (isLast ? "orange" : "") + '" data-action="giant-complete-set" data-ex="' + next.exIdx + '" data-set="' + next.setIdx + '" data-last="' + (isLast ? "1" : "0") + '">' +
+          '<span>' + (isLast ? "SON SET BİTTİ → MAKİNE GEÇİŞİ" : "SET " + next.setNum + " BİTTİ → DİNLENMEYİ BAŞLAT") + '</span>' +
+          '<span class="giant-action-sub">' + esc(next.exName) + " • " + esc(next.weight) + " kg × " + esc(next.reps) + ' tekrar</span>' +
+          '</button>';
+      } else {
+        sub.textContent = state.data.activeWorkout ? "Tüm setler tamamlandı! Listeye dönüp antrenmanı kaydedebilirsin." : "Dinlenme tamamlandı!";
+        giantBox.style.display = "flex";
+        giantBox.innerHTML = '<button class="giant-action-btn" data-action="minimize-timer">LİSTEYE DÖN</button>';
+      }
+      btnPause.textContent = "Tekrar Başlat";
+    } else {
+      digits.style.fontSize = "";
+      digits.textContent = fmtTime(t.remainingSec);
+      giantBox.style.display = "none";
+      giantBox.innerHTML = "";
+      var nextInfo = getNextPendingSet();
+      if (isWarn) {
+        sub.textContent = "⚠️ HAZIRLAN! " + (nextInfo ? nextInfo.exName + " Set " + nextInfo.setNum : "Süre bitiyor");
+      } else if (t.paused) {
+        sub.textContent = "Duraklatıldı";
+      } else if (nextInfo) {
+        sub.textContent = "Sıradaki: " + nextInfo.exName + " — Set " + nextInfo.setNum + " (" + nextInfo.weight + " kg × " + nextInfo.reps + ")";
+      } else {
+        sub.textContent = "Dinlenme süresi işliyor";
+      }
+      btnPause.textContent = t.paused ? "Devam Et" : "Duraklat";
+    }
+
+    // Header & Mini Timer Bar
+    var showMini = !t.open && (t.running || t.readyForNext || (t.paused && t.remainingSec > 0));
+    mini.classList.toggle("show", showMini);
+    mini.classList.toggle("warn", isWarn);
+    mini.classList.toggle("ready", t.readyForNext);
+    document.getElementById("miniTimerTime").textContent = t.readyForNext ? "SETE GİR!" : fmtTime(t.remainingSec);
+    document.getElementById("miniTimerLabel").textContent = t.mode === "machine" ? "Makine Geçişi" : "Set Dinlenmesi";
+
+    hdrBtn.classList.toggle("running", t.running && !isWarn);
+    hdrBtn.classList.toggle("warn", isWarn);
+    hdrTxt.textContent = t.running ? fmtTime(t.remainingSec) : (t.readyForNext ? "SETE GİR!" : "Sayaç");
+  }
+
+  /* ================= WORKOUT OPERATIONS ================= */
+  function startProgramWorkout(progId) {
+    unlockAudio();
+    var prog = state.data.programs.find(function(p) { return p.id === progId; });
+    if (!prog) return;
+    var exercises = (prog.exercises || []).map(function(ex) {
+      var streak = getCurrentWeightStreak(ex.name);
+      var useW = streak ? streak.lastWeight : ex.weight;
+      var useR = streak ? streak.lastReps : ex.reps;
+      var setsArr = [];
+      for (var i = 0; i < (parseInt(ex.sets, 10) || 3); i++) {
+        setsArr.push({ weight: useW, reps: useR, done: false });
+      }
+      return { id: uid(), name: ex.name, sets: setsArr };
+    });
+    state.data.activeWorkout = {
+      id: uid(),
+      programId: prog.id,
+      programName: prog.name,
+      startedAt: new Date().toISOString(),
+      note: "",
+      exercises: exercises
+    };
+    saveData();
+    state.tab = "workout";
+    render();
+    showToast(prog.name + " başlatıldı!");
+  }
+
+  function finishActiveWorkout() {
+    var aw = state.data.activeWorkout;
+    if (!aw) return;
+    var doneCount = 0;
+    var totalVol = 0;
+    aw.exercises.forEach(function(ex) {
+      ex.sets.forEach(function(s) {
+        if (s.done) {
+          doneCount++;
+          totalVol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+        }
+      });
+    });
+    if (doneCount === 0) {
+      showToast("Önce en az 1 seti ✓ ile tamamla.");
+      return;
+    }
+    var durMin = Math.max(1, Math.round((Date.now() - new Date(aw.startedAt).getTime()) / 60000));
+    state.data.logs.unshift({
+      id: uid(),
+      date: new Date().toISOString(),
+      programId: aw.programId,
+      programName: aw.programName,
+      durationMin: durMin,
+      totalSets: doneCount,
+      totalVolume: Math.round(totalVol),
+      note: aw.note || "",
+      exercises: aw.exercises
+    });
+
+    // Update template weights to latest used weights automatically
+    var prog = state.data.programs.find(function(p) { return p.id === aw.programId; });
+    if (prog) {
+      aw.exercises.forEach(function(aex) {
+        var doneSets = aex.sets.filter(function(s) { return s.done; });
+        if (!doneSets.length) return;
+        var maxW = Math.max.apply(null, doneSets.map(function(s) { return parseFloat(s.weight) || 0; }));
+        var tpl = prog.exercises.find(function(te) { return normalizeName(te.name) === normalizeName(aex.name); });
+        if (tpl && maxW > 0) tpl.weight = maxW;
+      });
+    }
+
+    state.data.activeWorkout = null;
+    if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+    state.timer.running = false;
+    state.timer.readyForNext = false;
+    state.timer.open = false;
+    saveData();
+    updateTimerUI();
+    render();
+    showToast("Antrenman kaydedildi! Toplam hacim: " + Math.round(totalVol) + " kg");
+  }
+
+  /* ================= RENDERERS ================= */
+  function render() {
+    var navBtns = document.querySelectorAll("#bottomNav .nav-btn");
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].classList.toggle("active", navBtns[i].getAttribute("data-tab") === state.tab);
+    }
+    var main = document.getElementById("appMain");
+    if (state.tab === "workout") main.innerHTML = renderWorkoutTab();
+    else if (state.tab === "programs") main.innerHTML = renderProgramsTab();
+    else if (state.tab === "progress") main.innerHTML = renderProgressTab();
+    else if (state.tab === "coach") main.innerHTML = renderCoachTab();
+    else if (state.tab === "report") main.innerHTML = renderReportTab();
+
+    var sub = document.getElementById("headerSub");
+    if (state.data.activeWorkout) {
+      sub.textContent = "Aktif: " + state.data.activeWorkout.programName;
+    } else {
+      sub.textContent = "Toplam " + state.data.logs.length + " antrenman kayıtlı";
+    }
+  }
+
+  function renderWorkoutTab() {
+    var aw = state.data.activeWorkout;
+    if (!aw) {
+      var html = '<div class="sec-title">Antrenman Başlat</div>';
+      html += '<div class="sec-sub">Kayıtlı bir program seçip salonda tek dokunuşla başla.</div>';
+      if (!state.data.programs.length) {
+        html += '<div class="card empty-state">Henüz program yok. <strong>Program</strong> sekmesinden ilk programını oluşturabilirsin.</div>';
+      } else {
+        state.data.programs.forEach(function(p) {
+          var pLogs = getProgramLogs(p.id, p.name);
+          var lastDate = pLogs.length ? fmtDateTR(pLogs[0].date) : "Henüz yapılmadı";
+          html += '<div class="card">';
+          html += '<div class="card-header"><div><div style="font-size:17px;font-weight:800;">' + esc(p.name) + '</div>';
+          if (p.note) html += '<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">' + esc(p.note) + '</div>';
+          html += '</div><span class="badge green">' + pLogs.length + ' devir</span></div>';
+          html += '<div class="row-wrap" style="margin-bottom:12px;">';
+          html += '<span class="badge">' + (p.exercises ? p.exercises.length : 0) + ' hareket</span>';
+          html += '<span class="badge blue">Son: ' + esc(lastDate) + '</span>';
+          html += '</div>';
+          html += '<button class="btn btn-primary btn-block" data-action="start-workout" data-id="' + esc(p.id) + '">▶ Antrenmanı Başlat</button>';
+          html += '</div>';
+        });
+      }
+
+      if (state.data.logs.length) {
+        var recent = state.data.logs.slice(0, 3);
+        html += '<div class="sec-title" style="margin-top:18px;">Son Antrenmanlar</div>';
+        recent.forEach(function(l) {
+          html += '<div class="card" data-action="view-log" data-id="' + esc(l.id) + '" style="cursor:pointer;">';
+          html += '<div class="row" style="justify-content:space-between;">';
+          html += '<div><div style="font-weight:800;font-size:15px;">' + esc(l.programName) + '</div>';
+          html += '<div style="font-size:12px;color:var(--muted);">' + fmtDateTR(l.date) + ' • ' + l.totalSets + ' set • ' + l.totalVolume + ' kg hacim</div></div>';
+          html += '<span class="badge">Detay ›</span></div></div>';
+        });
+      }
+      return html;
+    }
+
+    // Active workout view
+    var doneSets = 0, totalSets = 0;
+    aw.exercises.forEach(function(ex) {
+      ex.sets.forEach(function(s) { totalSets++; if (s.done) doneSets++; });
+    });
+    var pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+
+    var out = '<div class="card" style="background:linear-gradient(135deg,#13223b,#102a2e);border-color:rgba(16,185,129,0.4);">';
+    out += '<div class="row" style="justify-content:space-between;margin-bottom:8px;">';
+    out += '<div><div style="font-size:17px;font-weight:900;">' + esc(aw.programName) + '</div>';
+    out += '<div style="font-size:12px;color:#a7f3d0;">' + doneSets + ' / ' + totalSets + ' set tamamlandı (%' + pct + ')</div></div>';
+    out += '<button class="btn btn-danger btn-sm" data-action="cancel-workout">İptal</button></div>';
+    out += '<div style="height:7px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">';
+    out += '<div style="height:100%;width:' + pct + '%;background:var(--green);transition:width 0.2s;"></div></div>';
+    out += '</div>';
+
+    aw.exercises.forEach(function(ex, ei) {
+      var streak = getCurrentWeightStreak(ex.name);
+      out += '<div class="card">';
+      out += '<div class="card-header"><div>';
+      out += '<button class="ex-name-btn" data-action="open-ex-detail" data-name="' + esc(ex.name) + '">' + esc(ex.name) + ' <span class="hint">📊 Gelişim</span></button>';
+      if (streak) {
+        out += '<div class="ghost-line">Son: <strong>' + streak.lastSetsCount + '×' + streak.lastReps + ' @ ' + streak.lastWeight + ' kg</strong> • Bu ağırlıkta <strong>' + streak.sessionsAtWeight + '. antrenman</strong> (' + streak.daysAtWeight + ' gün)</div>';
+      } else {
+        out += '<div class="ghost-line">İlk kez kaydediliyor — ağırlık ve tekrarı girip ✓ bas</div>';
+      }
+      out += '</div>';
+      out += '<button class="btn btn-secondary btn-sm" data-action="swap-active-ex" data-ex="' + ei + '" title="Hareketi değiştir">Değiştir</button>';
+      out += '</div>';
+
+      out += '<div class="set-table-head"><div>SET</div><div>KG</div><div>TEKRAR</div><div>BİTİR</div><div></div></div>';
+      ex.sets.forEach(function(s, si) {
+        out += '<div class="set-row ' + (s.done ? "done" : "") + '">';
+        out += '<div class="set-num">' + (si + 1) + '</div>';
+        out += '<input class="set-input" type="number" step="0.5" inputmode="decimal" data-field="weight" data-ex="' + ei + '" data-set="' + si + '" value="' + esc(s.weight) + '">';
+        out += '<input class="set-input" type="number" step="1" inputmode="numeric" data-field="reps" data-ex="' + ei + '" data-set="' + si + '" value="' + esc(s.reps) + '">';
+        out += '<button class="set-check ' + (s.done ? "done" : "") + '" data-action="toggle-set" data-ex="' + ei + '" data-set="' + si + '">✓</button>';
+        out += '<button class="set-del" data-action="del-set" data-ex="' + ei + '" data-set="' + si + '">×</button>';
+        out += '</div>';
+      });
+
+      out += '<div class="ex-footer">';
+      out += '<button class="btn btn-secondary btn-sm" data-action="add-set" data-ex="' + ei + '">+ Set Ekle</button>';
+      out += '<button class="btn btn-orange btn-sm" style="margin-left:auto;" data-action="timer-start-mode" data-mode="machine">🔄 Makine Geçişi (' + state.data.settings.machineRestSec + ' sn)</button>';
+      out += '</div></div>';
+    });
+
+    out += '<div class="card">';
+    out += '<button class="btn btn-secondary btn-block" style="margin-bottom:10px;" data-action="add-active-ex">+ Bugün İçin Yeni Hareket / Makine Ekle</button>';
+    out += '<label class="label">Antrenman Notu (opsiyonel)</label>';
+    out += '<textarea class="textarea" id="activeNoteInput" placeholder="Örn: Chest Press 25 kg artık kolay geldi, haftaya 30 kg dene...">' + esc(aw.note || "") + '</textarea>';
+    out += '<button class="btn btn-primary btn-block" style="margin-top:12px;padding:14px;font-size:16px;" data-action="finish-workout">✅ Antrenmanı Bitir & Kaydet</button>';
+    out += '</div>';
+
+    return out;
+  }
+
+  function renderProgramsTab() {
+    var out = '<div class="row" style="justify-content:space-between;margin-bottom:12px;">';
+    out += '<div><div class="sec-title" style="margin:0;">Programlarım</div><div style="font-size:12.5px;color:var(--muted);">Şablonlarını düzenle, devir ve tarihlerini gör</div></div>';
+    out += '<button class="btn btn-primary btn-sm" data-action="new-program">+ Yeni Program</button></div>';
+
+    if (!state.data.programs.length) {
+      out += '<div class="card empty-state">Kayıtlı programın yok. Yukarıdan yeni program oluşturabilirsin.</div>';
+      return out;
+    }
+
+    state.data.programs.forEach(function(p) {
+      var pLogs = getProgramLogs(p.id, p.name);
+      out += '<div class="card">';
+      out += '<div class="card-header"><div>';
+      out += '<div style="font-size:17px;font-weight:800;">' + esc(p.name) + '</div>';
+      if (p.note) out += '<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">' + esc(p.note) + '</div>';
+      out += '</div><span class="badge green">' + pLogs.length + ' kez tamamlandı</span></div>';
+
+      if (pLogs.length) {
+        var dateChips = pLogs.slice(0, 6).map(function(l) { return fmtDateTR(l.date); }).join(" • ");
+        out += '<div style="font-size:12px;color:var(--blue);margin-bottom:10px;">📅 Tarihler: ' + esc(dateChips) + (pLogs.length > 6 ? " (+" + (pLogs.length - 6) + ")" : "") + '</div>';
+      }
+
+      (p.exercises || []).forEach(function(ex, idx) {
+        out += '<div class="stage-row">';
+        out += '<div><strong>' + (idx + 1) + '. ' + esc(ex.name) + '</strong></div>';
+        out += '<div style="color:var(--muted);font-weight:700;">' + ex.sets + '×' + ex.reps + ' • ' + ex.weight + ' kg</div>';
+        out += '</div>';
+      });
+
+      out += '<div class="row-wrap" style="margin-top:12px;">';
+      out += '<button class="btn btn-primary btn-sm" data-action="start-workout" data-id="' + esc(p.id) + '">▶ Başlat</button>';
+      out += '<button class="btn btn-secondary btn-sm" data-action="edit-program" data-id="' + esc(p.id) + '">✏️ Düzenle</button>';
+      out += '<button class="btn btn-danger btn-sm" style="margin-left:auto;" data-action="delete-program" data-id="' + esc(p.id) + '">Sil</button>';
+      out += '</div></div>';
+    });
+
+    return out;
+  }
+
+  function buildSvgChart(points, color, unit) {
+    if (!points.length) return '<div class="empty-state">Grafik için en az 1 tamamlanmış kayıt gerekir.</div>';
+    var w = 340, h = 155, padL = 38, padR = 16, padT = 18, padB = 26;
+    var vals = points.map(function(p) { return p.val; });
+    var minV = Math.min.apply(null, vals);
+    var maxV = Math.max.apply(null, vals);
+    if (minV === maxV) { minV = Math.max(0, minV - 5); maxV = maxV + 5; }
+    var span = maxV - minV;
+    var coords = points.map(function(p, idx) {
+      var x = points.length === 1 ? (padL + (w - padL - padR) / 2) : (padL + (idx / (points.length - 1)) * (w - padL - padR));
+      var y = padT + (1 - (p.val - minV) / span) * (h - padT - padB);
+      return { x: x, y: y, val: p.val, label: p.label };
+    });
+    var poly = coords.map(function(c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">';
+    svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="#263554" stroke-dasharray="3"/>';
+    svg += '<line x1="' + padL + '" y1="' + (h - padB) + '" x2="' + (w - padR) + '" y2="' + (h - padB) + '" stroke="#263554"/>';
+    svg += '<text x="4" y="' + (padT + 4) + '" fill="#94a3b8" font-size="10">' + maxV + unit + '</text>';
+    svg += '<text x="4" y="' + (h - padB) + '" fill="#94a3b8" font-size="10">' + minV + unit + '</text>';
+    if (coords.length > 1) {
+      svg += '<polyline fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '"/>';
+    }
+    coords.forEach(function(c, idx) {
+      svg += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.5" fill="' + color + '" stroke="#0b1120" stroke-width="2"/>';
+      if (idx === 0 || idx === coords.length - 1 || coords.length <= 5) {
+        svg += '<text x="' + c.x.toFixed(1) + '" y="' + (c.y - 8).toFixed(1) + '" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="700">' + c.val + '</text>';
+        svg += '<text x="' + c.x.toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" fill="#94a3b8" font-size="9">' + esc(c.label) + '</text>';
+      }
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  function renderProgressTab() {
+    var logs = state.data.logs;
+    var totalWorkouts = logs.length;
+    var weekAgo = Date.now() - 7 * 86400000;
+    var thisWeek = logs.filter(function(l) { return new Date(l.date).getTime() >= weekAgo; }).length;
+    var totalVol = logs.reduce(function(sum, l) { return sum + (l.totalVolume || 0); }, 0);
+
+    var out = '<div class="sec-title">Gelişim & Grafikler</div>';
+    out += '<div class="grid3" style="margin-bottom:12px;">';
+    out += '<div class="stat-box"><div class="stat-lbl">Toplam</div><div class="stat-val">' + totalWorkouts + '</div></div>';
+    out += '<div class="stat-box"><div class="stat-lbl">Son 7 Gün</div><div class="stat-val" style="color:var(--green);">' + thisWeek + '</div></div>';
+    out += '<div class="stat-box"><div class="stat-lbl">Toplam Tonaj</div><div class="stat-val" style="font-size:18px;">' + (totalVol >= 1000 ? (totalVol / 1000).toFixed(1) + "t" : totalVol + "kg") + '</div></div>';
+    out += '</div>';
+
+    var allEx = getAllExerciseNames();
+    if (!state.selectedProgressEx && allEx.length) state.selectedProgressEx = allEx[0];
+
+    out += '<div class="card">';
+    out += '<label class="label">Hareket Bazlı Gelişim & Ağırlıkta Kalma Süresi</label>';
+    if (!allEx.length) {
+      out += '<div class="empty-state">Henüz hareket yok.</div>';
+    } else {
+      out += '<select class="select" id="progressExSelect" style="margin-bottom:12px;">';
+      allEx.forEach(function(n) {
+        out += '<option value="' + esc(n) + '"' + (n === state.selectedProgressEx ? " selected" : "") + '>' + esc(n) + '</option>';
+      });
+      out += '</select>';
+
+      var hist = getExerciseHistory(state.selectedProgressEx);
+      if (!hist.length) {
+        out += '<div class="empty-state">Bu hareket için henüz tamamlanmış antrenman kaydı yok.</div>';
+      } else {
+        var pr = Math.max.apply(null, hist.map(function(h) { return h.maxWeight; }));
+        var firstW = hist[0].maxWeight;
+        var lastW = hist[hist.length - 1].maxWeight;
+        var diff = +(lastW - firstW).toFixed(1);
+
+        out += '<div class="row-wrap" style="margin-bottom:10px;">';
+        out += '<span class="badge green">🏆 PR: ' + pr + ' kg</span>';
+        out += '<span class="badge blue">Başlangıç → Güncel: ' + firstW + ' → ' + lastW + ' kg (' + (diff >= 0 ? "+" : "") + diff + ' kg)</span>';
+        out += '<span class="badge">' + hist.length + ' antrenman</span>';
+        out += '</div>';
+
+        var wPts = hist.map(function(h) { return { val: h.maxWeight, label: fmtDateTR(h.date).slice(0, 6) }; });
+        var vPts = hist.map(function(h) { return { val: h.volume, label: fmtDateTR(h.date).slice(0, 6) }; });
+
+        out += '<div class="label" style="margin-top:8px;">Maksimum Ağırlık Grafiği (kg)</div>';
+        out += '<div class="chart-wrap" style="margin-bottom:10px;">' + buildSvgChart(wPts, "#10b981", "") + '</div>';
+
+        out += '<div class="label">Toplam Hacim Grafiği (Set × Tekrar × Kg)</div>';
+        out += '<div class="chart-wrap" style="margin-bottom:12px;">' + buildSvgChart(vPts, "#38bdf8", "") + '</div>';
+
+        var stages = getWeightStages(hist).reverse();
+        out += '<div class="label">Hangi Ağırlıkta Ne Kadar Kaldım?</div>';
+        stages.forEach(function(st) {
+          out += '<div class="stage-row">';
+          out += '<div><strong>' + st.weight + ' kg</strong> <span style="color:var(--muted);font-size:12px;">(' + fmtDateTR(st.startDate) + ' → ' + fmtDateTR(st.endDate) + ')</span></div>';
+          out += '<span class="badge orange">' + st.count + ' ant. / ' + st.days + ' gün</span>';
+          out += '</div>';
+        });
+      }
+    }
+    out += '</div>';
+
+    // Workout History
+    out += '<div class="sec-title" style="margin-top:16px;">Antrenman Tarihçesi</div>';
+    if (!logs.length) {
+      out += '<div class="card empty-state">Henüz tamamlanmış antrenman yok. İlk antrenmanını bitirdiğinde burada görünecek.</div>';
+    } else {
+      logs.forEach(function(l) {
+        out += '<div class="card">';
+        out += '<div class="row" style="justify-content:space-between;align-items:flex-start;">';
+        out += '<div data-action="view-log" data-id="' + esc(l.id) + '" style="cursor:pointer;flex:1;">';
+        out += '<div style="font-weight:800;font-size:15.5px;">' + esc(l.programName) + '</div>';
+        out += '<div style="font-size:12px;color:var(--muted);margin-top:2px;">📅 ' + fmtDateTR(l.date) + ' • ⏱ ' + (l.durationMin || "-") + ' dk • ' + l.totalSets + ' set • ' + l.totalVolume + ' kg</div>';
+        out += '</div>';
+        out += '<div class="row"><button class="btn btn-secondary btn-sm" data-action="view-log" data-id="' + esc(l.id) + '">Detay</button>';
+        out += '<button class="btn btn-danger btn-sm" data-action="delete-log" data-id="' + esc(l.id) + '">Sil</button></div>';
+        out += '</div></div>';
+      });
+    }
+    return out;
+  }
+
+  function renderCoachTab() {
+    var apiKey = safeRead(API_KEY_STORAGE) || "";
+    var out = '<div class="sec-title">🤖 AI Spor Koçun</div>';
+
+    if (!apiKey) {
+      out += '<div class="card">';
+      out += '<div style="font-weight:800;font-size:16px;margin-bottom:8px;">1 Dakikada Gemini AI Koçunu Bağla</div>';
+      out += '<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;">';
+      out += '1. Safari\'den <strong>aistudio.google.com/apikey</strong> adresine girip Google hesabınla oturum aç.<br>';
+      out += '2. <strong>Create API key</strong> butonuna basıp anahtarı kopyala.<br>';
+      out += '3. Aşağıdaki kutuya yapıştır ve kaydet. Anahtar <strong>sadece kendi telefonunda</strong> saklanır, dışarıya veya yedeğe aktarılmaz.';
+      out += '</div>';
+      out += '<label class="label">Gemini API Anahtarı</label>';
+      out += '<input class="input" type="password" id="apiKeyInput" placeholder="AIzaSy..." style="margin-bottom:10px;">';
+      out += '<button class="btn btn-primary btn-block" data-action="save-api-key">Anahtarı Kaydet ve Sohbete Başla</button>';
+      out += '</div>';
+      return out;
+    }
+
+    out += '<div class="row" style="justify-content:space-between;margin-bottom:8px;">';
+    out += '<span class="badge green">● Bağlı (' + esc(state.data.settings.aiModel) + ')</span>';
+    out += '<div class="row"><button class="btn btn-secondary btn-sm" data-action="clear-chat">Sohbeti Temizle</button>';
+    out += '<button class="btn btn-danger btn-sm" data-action="remove-api-key">Anahtarı Değiştir</button></div></div>';
+
+    out += '<div class="chip-row">';
+    out += '<button class="chip" data-action="quick-ask" data-q="Son antrenmanlarımı, hacim trendimi ve hangi hareketlerde ağırlık artırmam gerektiğini analiz et.">📊 Son durum analizi</button>';
+    out += '<button class="chip" data-action="quick-ask" data-q="Hangi hareketlerde aynı ağırlıkta uzun süredir kalıyorum? Plato veya deload ihtiyacım var mı?">⚠️ Plato & Deload</button>';
+    out += '<button class="chip" data-action="quick-ask" data-q="Mevcut programımın kas grubu dengesini ve eksiklerini değerlendir.">🎯 Program dengesi</button>';
+    out += '</div>';
+
+    out += '<div class="chat-box" id="chatBox">';
+    if (!state.data.chatHistory.length) {
+      out += '<div class="msg ai">Merhaba! Telefonundaki tüm antrenman kayıtlarını, ağırlıkta kalma sürelerini ve aktif programını canlı okuyabiliyorum. Aşağıdan soru sor veya üstteki hızlı analiz butonlarından birine dokun.</div>';
+    } else {
+      state.data.chatHistory.forEach(function(m) {
+        out += '<div class="msg ' + (m.role === "user" ? "user" : "ai") + '">' + esc(m.text) + '</div>';
+      });
+    }
+    if (state.aiBusy) {
+      out += '<div class="msg ai">Analiz ediliyor...</div>';
+    }
+    out += '</div>';
+
+    out += '<div class="row">';
+    out += '<input class="input" id="chatInput" placeholder="Koçuna sor (örn: Chest Press 30 kg geçeyim mi?)">';
+    out += '<button class="btn btn-primary" data-action="send-chat" ' + (state.aiBusy ? "disabled" : "") + '>Gönder</button>';
+    out += '</div>';
+    return out;
+  }
+
+  function buildReportText(days) {
+    var cutoff = days === 0 ? 0 : (Date.now() - days * 86400000);
+    var logs = state.data.logs.filter(function(l) { return new Date(l.date).getTime() >= cutoff; });
+    var lines = [];
+    lines.push("DEMIR TAKIP — ANTRENMAN ANALIZ RAPORU");
+    lines.push("Donem: " + (days === 0 ? "Tum Zamanlar" : "Son " + days + " Gun") + " | Tarih: " + fmtDateTR(new Date().toISOString()));
+    lines.push("Toplam Antrenman: " + logs.length);
+    lines.push("");
+    lines.push("--- PROGRAMLAR ---");
+    state.data.programs.forEach(function(p) {
+      var cnt = getProgramLogs(p.id, p.name).length;
+      lines.push("• " + p.name + " (" + cnt + " kez tamamlandi)");
+      (p.exercises || []).forEach(function(e) {
+        lines.push("   - " + e.name + ": " + e.sets + "x" + e.reps + " @ " + e.weight + " kg");
+      });
+    });
+    lines.push("");
+    lines.push("--- HAREKET BAZLI AGIRLIK & SURE OZETI ---");
+    getAllExerciseNames().forEach(function(name) {
+      var hist = getExerciseHistory(name);
+      if (!hist.length) return;
+      var pr = Math.max.apply(null, hist.map(function(h) { return h.maxWeight; }));
+      var st = getCurrentWeightStreak(name);
+      lines.push("• " + name + " | PR: " + pr + " kg | Son: " + st.lastWeight + " kg (" + st.sessionsAtWeight + " ant. / " + st.daysAtWeight + " gun)");
+    });
+    lines.push("");
+    lines.push("--- SON ANTRENMAN KAYITLARI ---");
+    if (!logs.length) {
+      lines.push("Bu donemde kayit yok.");
+    } else {
+      logs.slice(0, 15).forEach(function(l) {
+        lines.push("[" + fmtDateTR(l.date) + "] " + l.programName + " | Hacim: " + l.totalVolume + " kg | Set: " + l.totalSets);
+        (l.exercises || []).forEach(function(ex) {
+          var ds = (ex.sets || []).filter(function(s) { return s.done; });
+          if (!ds.length) return;
+          var detail = ds.map(function(s) { return s.weight + "kgx" + s.reps; }).join(", ");
+          lines.push("   " + ex.name + ": " + detail);
+        });
+        if (l.note) lines.push("   Not: " + l.note);
+      });
+    }
+    return lines.join("\n");
+  }
+
+  function renderReportTab() {
+    var s = state.data.settings;
+    var reportText = buildReportText(state.reportDays);
+    var out = '<div class="sec-title">Rapor, Sayaç & Yedek</div>';
+
+    // Report Card
+    out += '<div class="card">';
+    out += '<div style="font-weight:800;font-size:16px;margin-bottom:8px;">📋 Tek Tıkla Analiz Raporu</div>';
+    out += '<div class="row-wrap" style="margin-bottom:10px;">';
+    [7, 30, 90, 0].forEach(function(d) {
+      out += '<button class="btn btn-sm ' + (state.reportDays === d ? "btn-primary" : "btn-secondary") + '" data-action="set-report-days" data-days="' + d + '">' + (d === 0 ? "Tümü" : "Son " + d + " Gün") + '</button>';
+    });
+    out += '</div>';
+    out += '<textarea class="textarea" id="reportPreview" readonly style="min-height:130px;font-size:12px;">' + esc(reportText) + '</textarea>';
+    out += '<button class="btn btn-primary btn-block" style="margin-top:10px;" data-action="copy-report">📋 Analiz Raporunu Kopyala</button>';
+    out += '</div>';
+
+    // Timer & Audio Settings
+    out += '<div class="card">';
+    out += '<div style="font-weight:800;font-size:16px;margin-bottom:10px;">⏱ Kronometre & Ses Ayarları</div>';
+    out += '<div class="grid2" style="margin-bottom:10px;">';
+    out += '<div><label class="label">Set Dinlenmesi (sn)</label><input class="input" type="number" id="setRestInput" value="' + s.setRestSec + '"></div>';
+    out += '<div><label class="label">Makine Geçişi (sn)</label><input class="input" type="number" id="machineRestInput" value="' + s.machineRestSec + '"></div>';
+    out += '</div>';
+    out += '<div class="grid2" style="margin-bottom:12px;">';
+    out += '<div><label class="label">Kırmızı Uyarı (sn kala)</label><select class="select" id="redWarnInput">';
+    [15, 20, 30].forEach(function(v) {
+      out += '<option value="' + v + '"' + (s.redWarnSec === v ? " selected" : "") + '>Son ' + v + ' saniye</option>';
+    });
+    out += '</select></div>';
+    out += '<div><label class="label">✓ Basınca Otomatik Aç</label><select class="select" id="autoTimerInput">';
+    out += '<option value="1"' + (s.autoStartTimer ? " selected" : "") + '>Açık</option>';
+    out += '<option value="0"' + (!s.autoStartTimer ? " selected" : "") + '>Kapalı</option>';
+    out += '</select></div></div>';
+    out += '<div class="row">';
+    out += '<button class="btn btn-primary" style="flex:1;" data-action="save-settings">Ayarları Kaydet</button>';
+    out += '<button class="btn btn-secondary" data-action="test-sound">🔊 Sesi Test Et</button>';
+    out += '</div></div>';
+
+    // Backup Card
+    out += '<div class="card">';
+    out += '<div style="font-weight:800;font-size:16px;margin-bottom:6px;">💾 Veri Yedeği (JSON)</div>';
+    out += '<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Verilerin bu telefonun tarayıcısında tutulur. Arada yedek indirip saklaman önerilir (API anahtarı yedeğe dahil edilmez).</div>';
+    out += '<div class="grid2" style="margin-bottom:10px;">';
+    out += '<button class="btn btn-secondary" data-action="export-json">⬇️ Yedek İndir</button>';
+    out += '<label class="btn btn-secondary" style="margin:0;text-align:center;">⬆️ Yedek Yükle<input type="file" id="importJsonFile" accept=".json" style="display:none;"></label>';
+    out += '</div>';
+    out += '<button class="btn btn-danger btn-block btn-sm" data-action="reset-all">Tüm Antrenman Verilerini Sıfırla</button>';
+    out += '</div>';
+
+    return out;
+  }
+
+  /* ================= MODALS ================= */
+  function openModal(title, bodyHtml) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = bodyHtml;
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("open");
+  }
+
+  function openExerciseDetailModal(name) {
+    var hist = getExerciseHistory(name);
+    var html = "";
+    if (!hist.length) {
+      html = '<div class="empty-state">Bu hareket için henüz tamamlanmış kayıt yok. Antrenmanı bitirip kaydettiğinde grafikler ve ağırlıkta kalma süren burada oluşacak.</div>';
+    } else {
+      var pr = Math.max.apply(null, hist.map(function(h) { return h.maxWeight; }));
+      var stages = getWeightStages(hist).reverse();
+      var wPts = hist.map(function(h) { return { val: h.maxWeight, label: fmtDateTR(h.date).slice(0, 6) }; });
+      html += '<div class="row-wrap" style="margin-bottom:10px;"><span class="badge green">🏆 PR: ' + pr + ' kg</span><span class="badge">' + hist.length + ' antrenman</span></div>';
+      html += '<div class="chart-wrap" style="margin-bottom:12px;">' + buildSvgChart(wPts, "#10b981", " kg") + '</div>';
+      html += '<div class="label">Ağırlıkta Kalma Süresi Dökümü</div>';
+      stages.forEach(function(st) {
+        html += '<div class="stage-row"><div><strong>' + st.weight + ' kg</strong> <span style="color:var(--muted);font-size:12px;">' + fmtDateTR(st.startDate) + ' → ' + fmtDateTR(st.endDate) + '</span></div><span class="badge orange">' + st.count + ' ant. / ' + st.days + ' gün</span></div>';
+      });
+      html += '<div class="label" style="margin-top:12px;">Son Kayıtlar</div>';
+      hist.slice().reverse().slice(0, 8).forEach(function(h) {
+        var setsTxt = h.sets.map(function(s) { return s.weight + "kg×" + s.reps; }).join(" | ");
+        html += '<div class="stage-row"><div><strong>' + fmtDateTR(h.date) + '</strong><div style="font-size:12px;color:var(--muted);">' + esc(setsTxt) + '</div></div><span class="badge blue">' + h.volume + ' kg</span></div>';
+      });
+    }
+    openModal(name + " — Gelişim", html);
+  }
+
+  function openProgramEditorModal(progId) {
+    var prog = progId ? state.data.programs.find(function(p) { return p.id === progId; }) : null;
+    var draft = prog ? JSON.parse(JSON.stringify(prog)) : {
+      id: uid(),
+      name: "",
+      note: "",
+      exercises: [{ id: uid(), name: "", sets: 3, reps: 10, weight: 20 }]
+    };
+    window._progDraft = draft;
+    window._progIsNew = !prog;
+    renderProgramEditorBody();
+  }
+
+  function renderProgramEditorBody() {
+    var d = window._progDraft;
+    var html = '<div style="margin-bottom:10px;"><label class="label">Program Adı</label>';
+    html += '<input class="input" id="peName" placeholder="Örn: Üst Vücut / B Günü" value="' + esc(d.name) + '"></div>';
+    html += '<div style="margin-bottom:12px;"><label class="label">Kısa Not (opsiyonel)</label>';
+    html += '<input class="input" id="peNote" placeholder="Örn: Yavaş negatif tempo" value="' + esc(d.note) + '"></div>';
+    html += '<div class="label">Hareketler / Makineler</div>';
+    d.exercises.forEach(function(ex, i) {
+      html += '<div class="card" style="padding:10px;margin-bottom:8px;background:var(--bg);">';
+      html += '<div class="row" style="margin-bottom:8px;">';
+      html += '<input class="input pe-ex-name" data-idx="' + i + '" placeholder="Hareket / Makine adı" value="' + esc(ex.name) + '">';
+      html += '<button class="btn btn-danger btn-sm" data-action="pe-del-ex" data-idx="' + i + '">×</button></div>';
+      html += '<div class="grid3">';
+      html += '<div><label class="label">Set</label><input class="input pe-ex-sets" type="number" data-idx="' + i + '" value="' + ex.sets + '"></div>';
+      html += '<div><label class="label">Tekrar</label><input class="input pe-ex-reps" type="number" data-idx="' + i + '" value="' + ex.reps + '"></div>';
+      html += '<div><label class="label">Kg</label><input class="input pe-ex-weight" type="number" step="0.5" data-idx="' + i + '" value="' + ex.weight + '"></div>';
+      html += '</div></div>';
+    });
+    html += '<button class="btn btn-secondary btn-block" style="margin-bottom:12px;" data-action="pe-add-ex">+ Hareket Ekle</button>';
+    html += '<button class="btn btn-primary btn-block" data-action="pe-save">Programı Kaydet</button>';
+    openModal(window._progIsNew ? "Yeni Program Oluştur" : "Programı Düzenle", html);
+  }
+
+  function syncDraftInputs() {
+    var d = window._progDraft;
+    if (!d) return;
+    var nm = document.getElementById("peName");
+    var nt = document.getElementById("peNote");
+    if (nm) d.name = nm.value;
+    if (nt) d.note = nt.value;
+    document.querySelectorAll(".pe-ex-name").forEach(function(el) {
+      d.exercises[parseInt(el.getAttribute("data-idx"), 10)].name = el.value;
+    });
+    document.querySelectorAll(".pe-ex-sets").forEach(function(el) {
+      d.exercises[parseInt(el.getAttribute("data-idx"), 10)].sets = parseInt(el.value, 10) || 3;
+    });
+    document.querySelectorAll(".pe-ex-reps").forEach(function(el) {
+      d.exercises[parseInt(el.getAttribute("data-idx"), 10)].reps = parseInt(el.value, 10) || 10;
+    });
+    document.querySelectorAll(".pe-ex-weight").forEach(function(el) {
+      d.exercises[parseInt(el.getAttribute("data-idx"), 10)].weight = parseFloat(el.value) || 0;
+    });
+  }
+
+  function openLogDetailModal(logId) {
+    var l = state.data.logs.find(function(x) { return x.id === logId; });
+    if (!l) return;
+    var html = '<div class="row-wrap" style="margin-bottom:12px;">';
+    html += '<span class="badge blue">📅 ' + fmtDateTR(l.date) + '</span>';
+    html += '<span class="badge green">' + l.totalSets + ' set</span>';
+    html += '<span class="badge orange">' + l.totalVolume + ' kg hacim</span>';
+    html += '</div>';
+    (l.exercises || []).forEach(function(ex) {
+      var ds = (ex.sets || []).filter(function(s) { return s.done; });
+      if (!ds.length) return;
+      html += '<div class="card" style="padding:10px;">';
+      html += '<div style="font-weight:800;margin-bottom:6px;">' + esc(ex.name) + '</div>';
+      ds.forEach(function(s, i) {
+        html += '<div style="font-size:13px;color:#cbd5e1;">Set ' + (i + 1) + ': <strong>' + s.weight + ' kg × ' + s.reps + '</strong></div>';
+      });
+      html += '</div>';
+    });
+    if (l.note) {
+      html += '<div class="card" style="padding:10px;"><div class="label">Antrenman Notu</div><div style="font-size:13.5px;">' + esc(l.note) + '</div></div>';
+    }
+    openModal(l.programName, html);
+  }
+
+  /* ================= AI COACH CALL ================= */
+  function sendAiMessage(userText) {
+    var apiKey = safeRead(API_KEY_STORAGE);
+    if (!apiKey) { showToast("Önce Gemini API anahtarını kaydet."); return; }
+    var text = String(userText || "").trim();
+    if (!text || state.aiBusy) return;
+
+    state.data.chatHistory.push({ role: "user", text: text });
+    state.aiBusy = true;
+    saveData();
+    render();
+    scrollChatBottom();
+
+    var sysPrompt =
+      "Sen elit bir Yüksek Performans, Spor Bilimleri Uzmanı ve Klinik Kinezyologsun. " +
+      "Üslubun %100 dürüst, analitik, net ve lafı dolandırmayan bir tarzda olmalı; sahte motivasyon sözleri kullanma. " +
+      "Aşağıdaki kullanıcının canlı fitness verilerini inceleyip Türkçe, somut ve veri odaklı koçluk yanıtı ver:\n\n" +
+      buildReportText(90);
+
+    var contents = state.data.chatHistory.slice(-10).map(function(m) {
+      return { role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] };
+    });
+
+    function callModel(modelName, allowFallback) {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + encodeURIComponent(apiKey);
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: contents
+        })
+      }).then(function(res) {
+        return res.json().then(function(json) {
+          if (!res.ok) {
+            if (allowFallback && modelName !== "gemini-2.0-flash") {
+              return callModel("gemini-2.0-flash", false);
+            }
+            var errMsg = (json && json.error && json.error.message) ? json.error.message : ("HTTP " + res.status);
+            throw new Error(errMsg);
+          }
+          var reply = "";
+          if (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) {
+            reply = json.candidates[0].content.parts.map(function(p) { return p.text || ""; }).join("");
+          }
+          return reply || "Yanıt alınamadı.";
+        });
+      });
+    }
+
+    callModel(state.data.settings.aiModel || "gemini-2.5-flash", true)
+      .then(function(reply) {
+        state.data.chatHistory.push({ role: "ai", text: reply });
+        state.aiBusy = false;
+        saveData();
+        render();
+        scrollChatBottom();
+      })
+      .catch(function(err) {
+        state.data.chatHistory.push({ role: "ai", text: "Bağlantı hatası: " + err.message + "\n(API anahtarını ve internet bağlantını kontrol et.)" });
+        state.aiBusy = false;
+        saveData();
+        render();
+        scrollChatBottom();
+      });
+  }
+
+  function scrollChatBottom() {
+    setTimeout(function() {
+      var cb = document.getElementById("chatBox");
+      if (cb) cb.scrollTop = cb.scrollHeight;
+    }, 40);
+  }
+
+  /* ================= GLOBAL EVENT DELEGATION ================= */
+  document.addEventListener("click", function(e) {
+    // Tab navigation
+    var tabBtn = e.target.closest("[data-tab]");
+    if (tabBtn) {
+      state.tab = tabBtn.getAttribute("data-tab");
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+
+    if (action === "open-timer") {
+      unlockAudio();
+      state.timer.open = true;
+      updateTimerUI();
+    } else if (action === "minimize-timer") {
+      state.timer.open = false;
+      updateTimerUI();
+    } else if (action === "test-sound") {
+      playAlertSound("end");
+      showToast("🔊 Test sesi çalındı (AirPods / hoparlör)");
+    } else if (action === "timer-adjust") {
+      adjustTimer(parseInt(el.getAttribute("data-sec"), 10) || 15);
+    } else if (action === "timer-start-mode") {
+      startTimer(el.getAttribute("data-mode") || "set");
+    } else if (action === "timer-toggle-pause") {
+      togglePauseTimer();
+    } else if (action === "timer-skip") {
+      skipTimerToReady();
+    } else if (action === "giant-complete-set") {
+      var ei = parseInt(el.getAttribute("data-ex"), 10);
+      var si = parseInt(el.getAttribute("data-set"), 10);
+      var isLast = el.getAttribute("data-last") === "1";
+      var aw = state.data.activeWorkout;
+      if (aw && aw.exercises[ei] && aw.exercises[ei].sets[si]) {
+        aw.exercises[ei].sets[si].done = true;
+        saveData();
+        render();
+        startTimer(isLast ? "machine" : "set");
+      }
+    } else if (action === "start-workout") {
+      startProgramWorkout(el.getAttribute("data-id"));
+    } else if (action === "cancel-workout") {
+      if (window.confirm("Aktif antrenmanı kaydetmeden iptal etmek istiyor musun?")) {
+        state.data.activeWorkout = null;
+        saveData();
+        render();
+      }
+    } else if (action === "toggle-set") {
+      unlockAudio();
+      var xIdx = parseInt(el.getAttribute("data-ex"), 10);
+      var sIdx = parseInt(el.getAttribute("data-set"), 10);
+      var wObj = state.data.activeWorkout;
+      if (!wObj || !wObj.exercises[xIdx] || !wObj.exercises[xIdx].sets[sIdx]) return;
+      var wasDone = wObj.exercises[xIdx].sets[sIdx].done;
+      wObj.exercises[xIdx].sets[sIdx].done = !wasDone;
+      saveData();
+      render();
+      if (!wasDone && state.data.settings.autoStartTimer) {
+        var allExDone = wObj.exercises[xIdx].sets.every(function(st) { return st.done; });
+        startTimer(allExDone ? "machine" : "set");
+      }
+    } else if (action === "add-set") {
+      var ax = parseInt(el.getAttribute("data-ex"), 10);
+      var exObj = state.data.activeWorkout.exercises[ax];
+      var lastSet = exObj.sets[exObj.sets.length - 1] || { weight: 20, reps: 10 };
+      exObj.sets.push({ weight: lastSet.weight, reps: lastSet.reps, done: false });
+      saveData();
+      render();
+    } else if (action === "del-set") {
+      var dx = parseInt(el.getAttribute("data-ex"), 10);
+      var ds = parseInt(el.getAttribute("data-set"), 10);
+      var exD = state.data.activeWorkout.exercises[dx];
+      if (exD.sets.length <= 1) { showToast("En az 1 set kalmalı."); return; }
+      exD.sets.splice(ds, 1);
+      saveData();
+      render();
+    } else if (action === "add-active-ex") {
+      var name = window.prompt("Yeni hareket veya makine adı:");
+      if (!name || !name.trim()) return;
+      var kg = parseFloat(window.prompt("Başlangıç ağırlığı (kg):", "20")) || 0;
+      state.data.activeWorkout.exercises.push({
+        id: uid(),
+        name: name.trim(),
+        sets: [
+          { weight: kg, reps: 10, done: false },
+          { weight: kg, reps: 10, done: false },
+          { weight: kg, reps: 10, done: false }
+        ]
+      });
+      saveData();
+      render();
+    } else if (action === "swap-active-ex") {
+      var swIdx = parseInt(el.getAttribute("data-ex"), 10);
+      var curEx = state.data.activeWorkout.exercises[swIdx];
+      var newName = window.prompt("Alternatif hareket / makine adı:", curEx.name);
+      if (!newName || !newName.trim()) return;
+      curEx.name = newName.trim();
+      saveData();
+      render();
+    } else if (action === "finish-workout") {
+      finishActiveWorkout();
+    } else if (action === "open-ex-detail") {
+      openExerciseDetailModal(el.getAttribute("data-name"));
+    } else if (action === "view-log") {
+      openLogDetailModal(el.getAttribute("data-id"));
+    } else if (action === "delete-log") {
+      if (window.confirm("Bu antrenman kaydını silmek istediğine emin misin?")) {
+        var lid = el.getAttribute("data-id");
+        state.data.logs = state.data.logs.filter(function(x) { return x.id !== lid; });
+        saveData();
+        render();
+        showToast("Kayıt silindi.");
+      }
+    } else if (action === "new-program") {
+      openProgramEditorModal(null);
+    } else if (action === "edit-program") {
+      openProgramEditorModal(el.getAttribute("data-id"));
+    } else if (action === "delete-program") {
+      if (window.confirm("Bu program şablonunu silmek istiyor musun? (Geçmiş kayıtların silinmez)")) {
+        var pid = el.getAttribute("data-id");
+        state.data.programs = state.data.programs.filter(function(p) { return p.id !== pid; });
+        saveData();
+        render();
+      }
+    } else if (action === "pe-add-ex") {
+      syncDraftInputs();
+      window._progDraft.exercises.push({ id: uid(), name: "", sets: 3, reps: 10, weight: 20 });
+      renderProgramEditorBody();
+    } else if (action === "pe-del-ex") {
+      syncDraftInputs();
+      var ridx = parseInt(el.getAttribute("data-idx"), 10);
+      if (window._progDraft.exercises.length > 1) {
+        window._progDraft.exercises.splice(ridx, 1);
+        renderProgramEditorBody();
+      }
+    } else if (action === "pe-save") {
+      syncDraftInputs();
+      var dr = window._progDraft;
+      if (!dr.name.trim()) { showToast("Program adı boş olamaz."); return; }
+      dr.exercises = dr.exercises.filter(function(ex) { return ex.name.trim() !== ""; });
+      if (!dr.exercises.length) { showToast("En az 1 hareket adı yaz."); return; }
+      if (window._progIsNew) {
+        state.data.programs.push(dr);
+      } else {
+        var foundIdx = state.data.programs.findIndex(function(p) { return p.id === dr.id; });
+        if (foundIdx >= 0) state.data.programs[foundIdx] = dr;
+      }
+      saveData();
+      closeModal();
+      render();
+      showToast("Program kaydedildi!");
+    } else if (action === "close-modal") {
+      closeModal();
+    } else if (action === "set-report-days") {
+      state.reportDays = parseInt(el.getAttribute("data-days"), 10) || 0;
+      render();
+    } else if (action === "copy-report") {
+      var rep = document.getElementById("reportPreview");
+      if (rep) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rep.value).then(function() {
+            showToast("📋 Rapor kopyalandı! Gemini'ye yapıştırabilirsin.");
+          }).catch(function() {
+            rep.select(); document.execCommand("copy");
+            showToast("📋 Rapor kopyalandı!");
+          });
+        } else {
+          rep.select(); document.execCommand("copy");
+          showToast("📋 Rapor kopyalandı!");
+        }
+      }
+    } else if (action === "save-settings") {
+      state.data.settings.setRestSec = Math.max(15, parseInt(document.getElementById("setRestInput").value, 10) || 90);
+      state.data.settings.machineRestSec = Math.max(15, parseInt(document.getElementById("machineRestInput").value, 10) || 150);
+      state.data.settings.redWarnSec = parseInt(document.getElementById("redWarnInput").value, 10) || 20;
+      state.data.settings.autoStartTimer = document.getElementById("autoTimerInput").value === "1";
+      saveData();
+      updateTimerUI();
+      showToast("Ayarlar kaydedildi!");
+    } else if (action === "export-json") {
+      var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "demir_takip_yedek_" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Yedek dosyası indirildi.");
+    } else if (action === "reset-all") {
+      if (window.confirm("Tüm antrenman kayıtların ve programların silinecek. Emin misin?")) {
+        if (window.confirm("Son onay: Bu işlem geri alınamaz. Devam edilsin mi?")) {
+          state.data = defaultData();
+          saveData();
+          render();
+          showToast("Tüm veriler sıfırlandı.");
+        }
+      }
+    } else if (action === "save-api-key") {
+      var inp = document.getElementById("apiKeyInput");
+      var key = inp ? inp.value.trim() : "";
+      if (!key || key.length < 15) { showToast("Geçerli bir Gemini API anahtarı yapıştır."); return; }
+      safeWrite(API_KEY_STORAGE, key);
+      render();
+      showToast("AI Koç bağlandı!");
+    } else if (action === "remove-api-key") {
+      if (window.confirm("Kayıtlı API anahtarı bu telefondan silinsin mi?")) {
+        safeRemove(API_KEY_STORAGE);
+        render();
+      }
+    } else if (action === "clear-chat") {
+      state.data.chatHistory = [];
+      saveData();
+      render();
+    } else if (action === "quick-ask") {
+      sendAiMessage(el.getAttribute("data-q"));
+    } else if (action === "send-chat") {
+      var ci = document.getElementById("chatInput");
+      if (ci && ci.value.trim()) {
+        var msg = ci.value.trim();
+        ci.value = "";
+        sendAiMessage(msg);
+      }
+    }
+  });
+
+  // Input listeners
+  document.addEventListener("input", function(e) {
+    var t = e.target;
+    if (t.hasAttribute("data-field") && state.data.activeWorkout) {
+      var ei = parseInt(t.getAttribute("data-ex"), 10);
+      var si = parseInt(t.getAttribute("data-set"), 10);
+      var field = t.getAttribute("data-field");
+      if (state.data.activeWorkout.exercises[ei] && state.data.activeWorkout.exercises[ei].sets[si]) {
+        state.data.activeWorkout.exercises[ei].sets[si][field] = t.value;
+        saveData();
+      }
+    } else if (t.id === "activeNoteInput" && state.data.activeWorkout) {
+      state.data.activeWorkout.note = t.value;
+      saveData();
+    }
+  });
+
+  document.addEventListener("change", function(e) {
+    var t = e.target;
+    if (t.id === "progressExSelect") {
+      state.selectedProgressEx = t.value;
+      render();
+    } else if (t.id === "importJsonFile" && t.files && t.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var imported = JSON.parse(ev.target.result);
+          if (!imported || !Array.isArray(imported.programs) || !Array.isArray(imported.logs)) {
+            throw new Error("Geçersiz yedek formatı");
+          }
+          state.data = Object.assign(defaultData(), imported);
+          saveData();
+          render();
+          showToast("Yedek başarıyla yüklendi!");
+        } catch (err) {
+          showToast("Yedek dosyası okunamadı.");
+        }
+      };
+      reader.readAsText(t.files[0]);
+    }
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && e.target && e.target.id === "chatInput") {
+      e.preventDefault();
+      var v = e.target.value.trim();
+      if (v) { e.target.value = ""; sendAiMessage(v); }
+    }
+  });
+
+  document.getElementById("modalBackdrop").addEventListener("click", function(e) {
+    if (e.target.id === "modalBackdrop") closeModal();
+  });
+
+  // Initial Boot
+  render();
+  updateTimerUI();
+})();
+</script>
+</body>
+</html>
