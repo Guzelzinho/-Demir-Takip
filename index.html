@@ -50,6 +50,9 @@ button { cursor: pointer; border: none; background: none; }
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
+.ios-standalone .app-header {
+  padding-top: max(54px, calc(14px + var(--safe-top)));
+}
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-logo {
   width: 38px; height: 38px; border-radius: 11px;
@@ -149,6 +152,7 @@ button { cursor: pointer; border: none; background: none; }
   transition: opacity 0.15s, transform 0.1s;
 }
 .btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
 .btn-primary { background: var(--green); color: #052e16; }
 .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
 .btn-orange { background: var(--orange); color: #1c1917; }
@@ -321,9 +325,11 @@ button { cursor: pointer; border: none; background: none; }
   border-radius: 14px; margin-bottom: 10px;
 }
 .msg {
-  padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+  padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.55;
   white-space: pre-wrap; word-break: break-word; max-width: 92%;
 }
+.msg strong { color: #ffffff; font-weight: 800; }
+.msg.user strong { color: #052e16; }
 .msg.user { align-self: flex-end; background: var(--green); color: #052e16; font-weight: 600; }
 .msg.ai { align-self: flex-start; background: var(--card2); color: var(--text); border: 1px solid var(--border); }
 .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
@@ -474,6 +480,14 @@ button { cursor: pointer; border: none; background: none; }
       .replace(/'/g, "&#39;");
   }
 
+  function formatAiText(str) {
+    var safe = esc(str);
+    safe = safe.replace(/^#{1,3}\s+(.+)$/gm, "<strong>$1</strong>");
+    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/^\s*[\*\-]\s+/gm, "• ");
+    return safe;
+  }
+
   function fmtDateTR(iso) {
     if (!iso) return "-";
     try {
@@ -497,7 +511,8 @@ button { cursor: pointer; border: none; background: none; }
         redWarnSec: 20,
         autoStartTimer: true,
         soundEnabled: true,
-        aiModel: "auto"
+        aiModel: "auto",
+        appVer: 34
       },
       programs: [
         {
@@ -532,6 +547,13 @@ button { cursor: pointer; border: none; background: none; }
       if (!Array.isArray(parsed.programs)) parsed.programs = def.programs;
       if (!Array.isArray(parsed.logs)) parsed.logs = [];
       if (!Array.isArray(parsed.chatHistory)) parsed.chatHistory = [];
+      if ((parsed.settings.appVer || 0) < 34) {
+        var mOld = String(parsed.settings.aiModel || "");
+        if (!mOld || mOld.indexOf("2.0") !== -1 || mOld.indexOf("2.5") !== -1) {
+          parsed.settings.aiModel = "auto";
+        }
+        parsed.settings.appVer = 33;
+      }
       return parsed;
     } catch (e) {
       return defaultData();
@@ -544,6 +566,10 @@ button { cursor: pointer; border: none; background: none; }
     selectedProgressEx: "",
     reportDays: 30,
     aiBusy: false,
+    aiStatus: "Yazıyor...",
+    aiStreamText: "",
+    aiReqSeq: 0,
+    aiAbortCtrl: null,
     timer: {
       open: false,
       running: false,
@@ -1132,7 +1158,7 @@ button { cursor: pointer; border: none; background: none; }
     if (state.data.activeWorkout) {
       sub.textContent = "Aktif: " + state.data.activeWorkout.programName;
     } else {
-      sub.textContent = "Toplam " + state.data.logs.length + " antrenman kayıtlı";
+      sub.textContent = "Toplam " + state.data.logs.length + " antrenman • v3.4";
     }
   }
 
@@ -1423,17 +1449,26 @@ button { cursor: pointer; border: none; background: none; }
       out += '<div class="msg ai">Merhaba! Telefonundaki tüm antrenman kayıtlarını, ağırlıkta kalma sürelerini ve aktif programını canlı okuyabiliyorum. Aşağıdan soru sor veya üstteki hızlı analiz butonlarından birine dokun.</div>';
     } else {
       state.data.chatHistory.forEach(function(m) {
-        out += '<div class="msg ' + (m.role === "user" ? "user" : "ai") + '">' + esc(m.text) + '</div>';
+        var contentHtml = m.role === "user" ? esc(m.text) : formatAiText(m.text);
+        out += '<div class="msg ' + (m.role === "user" ? "user" : "ai") + '">' + contentHtml + '</div>';
       });
     }
     if (state.aiBusy) {
-      out += '<div class="msg ai">Analiz ediliyor...</div>';
+      if (state.aiStreamText) {
+        out += '<div class="msg ai" id="aiStreamBubble">' + formatAiText(state.aiStreamText) + ' ▍</div>';
+      } else {
+        out += '<div class="msg ai" id="aiStreamBubble">⏳ ' + esc(state.aiStatus || "Yazıyor...") + '</div>';
+      }
     }
     out += '</div>';
 
     out += '<div class="row">';
-    out += '<input class="input" id="chatInput" placeholder="Koçuna sor (örn: Chest Press 30 kg geçeyim mi?)">';
-    out += '<button class="btn btn-primary" data-action="send-chat" ' + (state.aiBusy ? "disabled" : "") + '>Gönder</button>';
+    out += '<input class="input" id="chatInput" placeholder="Koçuna sor (örn: Chest Press 30 kg geçeyim mi?)"' + (state.aiBusy ? " disabled" : "") + '>';
+    if (state.aiBusy) {
+      out += '<button class="btn btn-danger" data-action="cancel-ai">İptal</button>';
+    } else {
+      out += '<button class="btn btn-primary" data-action="send-chat">Gönder</button>';
+    }
     out += '</div>';
     return out;
   }
@@ -1650,7 +1685,49 @@ button { cursor: pointer; border: none; background: none; }
     openModal(l.programName, html);
   }
 
-  /* ================= AI COACH CALL ================= */
+  /* ================= AI COACH CALL (STREAMING) ================= */
+  function cancelAiRequest(silent) {
+    state.aiReqSeq += 1;
+    if (state.aiAbortCtrl) {
+      try { state.aiAbortCtrl.abort(); } catch (e) {}
+      state.aiAbortCtrl = null;
+    }
+    state.aiBusy = false;
+    state.aiStatus = "";
+    state.aiStreamText = "";
+    render();
+    if (!silent) showToast("İstek iptal edildi.");
+  }
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    if (ctrl) state.aiAbortCtrl = ctrl;
+    var opts = Object.assign({}, options || {});
+    if (ctrl) opts.signal = ctrl.signal;
+
+    return new Promise(function(resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        reject(new Error("Zaman aşımı (" + Math.round(timeoutMs / 1000) + " sn)"));
+      }, timeoutMs);
+
+      fetch(url, opts).then(function(res) {
+        if (done) return;
+        clearTimeout(timer);
+        done = true;
+        resolve(res);
+      }).catch(function(err) {
+        if (done) return;
+        clearTimeout(timer);
+        done = true;
+        reject(err);
+      });
+    });
+  }
+
   function scoreGeminiModel(id) {
     var low = id.toLowerCase();
     if (low.indexOf("gemini") !== 0) return -1;
@@ -1665,18 +1742,21 @@ button { cursor: pointer; border: none; background: none; }
       var min = parseInt(m[2], 10) || 0;
       score += maj * 100 + min * 10;
     }
-    if (low.indexOf("flash") !== -1) score += 45;
-    if (low.indexOf("lite") !== -1) score -= 12;
+    if (low.indexOf("flash") !== -1) score += 60;
+    if (low.indexOf("pro") !== -1 && low.indexOf("flash") === -1) score -= 20;
+    if (low.indexOf("lite") !== -1) score -= 10;
     if (low.indexOf("preview") !== -1 || low.indexOf("exp") !== -1) score -= 5;
-    if (low.indexOf("latest") !== -1) score += 20;
+    if (low.indexOf("latest") !== -1) score += 25;
     return score;
   }
 
   function discoverAvailableModels(apiKey) {
     var url = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey);
-    return fetch(url)
+    return fetchWithTimeout(url, { method: "GET" }, 10000)
       .then(function(res) {
-        return res.json().then(function(json) {
+        return res.text().then(function(raw) {
+          var json = null;
+          try { json = JSON.parse(raw); } catch (e) {}
           if (!res.ok || !json || !Array.isArray(json.models)) return [];
           var scored = [];
           for (var i = 0; i < json.models.length; i++) {
@@ -1695,7 +1775,7 @@ button { cursor: pointer; border: none; background: none; }
   }
 
   function buildCleanContents(history) {
-    var recent = history.slice(-12);
+    var recent = history.slice(-10);
     var out = [];
     for (var i = 0; i < recent.length; i++) {
       var m = recent[i];
@@ -1715,37 +1795,81 @@ button { cursor: pointer; border: none; background: none; }
     var apiKey = safeRead(API_KEY_STORAGE);
     if (!apiKey) { showToast("Önce Gemini API anahtarını kaydet."); return; }
     var text = String(userText || "").trim();
-    if (!text || state.aiBusy) return;
+    if (!text) return;
+    if (state.aiBusy) {
+      showToast("Önceki yanıt bekleniyor. İstersen kırmızı İptal butonuna bas.");
+      return;
+    }
 
+    var mySeq = ++state.aiReqSeq;
     state.data.chatHistory.push({ role: "user", text: text });
     state.aiBusy = true;
+    state.aiStreamText = "";
+    state.aiStatus = "Bağlanıyor...";
     saveData();
     render();
     scrollChatBottom();
 
     var sysPrompt =
-      "Sen elit bir Yüksek Performans, Spor Bilimleri Uzmanı ve Klinik Kinezyologsun. " +
-      "Üslubun %100 dürüst, analitik, net ve lafı dolandırmayan bir tarzda olmalı; sahte motivasyon sözleri kullanma. " +
-      "Aşağıdaki kullanıcının canlı fitness verilerini inceleyip Türkçe, somut ve veri odaklı koçluk yanıtı ver:\n\n" +
+      "Sen kullanıcının samimi, zeki ve veri odaklı kişisel spor koçusun (spor bilimleri ve kinezyoloji uzmanı). " +
+      "İletişim tarzın: Doğal, sıcak, net ve lafı dolandırmayan bir dost/koç gibi konuş. " +
+      "Kullanıcı sadece selam verirse veya kısa bir soru sorarsa gereksiz sertlik yapmadan kısa ve doğal cevap ver. " +
+      "Antrenman, ağırlık artışı, plato veya program sorduğunda ise sahte motivasyon yerine gerçek verilere dayalı, somut ve net analiz yap. " +
+      "Yanıtlarını mobil ekranda kolay okunacak şekilde kısa paragraflar ve maddeler halinde Türkçe yaz.\n\n" +
+      "KULLANICININ CANLI ANTRENMAN VERİLERİ:\n" +
       buildReportText(90);
 
     var contents = buildCleanContents(state.data.chatHistory);
 
-    function requestModel(modelName) {
+    function updateStreamBubble(liveText, statusMsg) {
+      if (mySeq !== state.aiReqSeq) return;
+      if (liveText !== null) state.aiStreamText = liveText;
+      if (statusMsg !== null) state.aiStatus = statusMsg;
+      var bubble = document.getElementById("aiStreamBubble");
+      if (bubble) {
+        if (state.aiStreamText) {
+          bubble.innerHTML = formatAiText(state.aiStreamText) + " ▍";
+        } else {
+          bubble.textContent = "⏳ " + (state.aiStatus || "Yazıyor...");
+        }
+        var cb = document.getElementById("chatBox");
+        if (cb) cb.scrollTop = cb.scrollHeight;
+      } else {
+        render();
+        scrollChatBottom();
+      }
+    }
+
+    function isNetworkDropErr(err) {
+      var m = String((err && err.message) || err || "").toLowerCase();
+      return m.indexOf("load failed") !== -1 || m.indexOf("failed to fetch") !== -1 || m.indexOf("network") !== -1 || m.indexOf("aborted") !== -1;
+    }
+
+    function waitMs(ms) {
+      return new Promise(function(res) { setTimeout(res, ms); });
+    }
+
+    function requestModelNonStream(modelName, retryLeft) {
+      if (mySeq !== state.aiReqSeq) return Promise.reject(new Error("İptal edildi"));
+      updateStreamBubble("", retryLeft === 0 ? "Yeniden bağlanıyor (" + modelName + ")..." : "Yazıyor (" + modelName + ")...");
       var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(apiKey);
-      return fetch(url, {
+      return fetchWithTimeout(url, {
         method: "POST",
+        mode: "cors",
+        cache: "no-store",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sysPrompt }] },
           contents: contents
         })
-      }).then(function(res) {
-        return res.json().then(function(json) {
+      }, 28000).then(function(res) {
+        return res.text().then(function(raw) {
+          var json = null;
+          try { json = JSON.parse(raw); } catch (e) {}
           if (!res.ok) {
             var errMsg = (json && json.error && json.error.message) ? json.error.message : ("HTTP " + res.status);
             var e = new Error(modelName + ": " + errMsg);
-            e.status = res.status;
+            e.httpStatus = res.status;
             throw e;
           }
           var reply = "";
@@ -1754,15 +1878,114 @@ button { cursor: pointer; border: none; background: none; }
           }
           return { model: modelName, reply: reply || "Yanıt alınamadı." };
         });
+      }).catch(function(err) {
+        if (mySeq !== state.aiReqSeq) throw err;
+        if (retryLeft > 0 && isNetworkDropErr(err)) {
+          updateStreamBubble("", "Bağlantı yenileniyor...");
+          return waitMs(700).then(function() {
+            return requestModelNonStream(modelName, retryLeft - 1);
+          });
+        }
+        throw err;
       });
     }
 
-    function tryListSequentially(list, idx, firstErr) {
+    function requestModelStream(modelName) {
+      if (mySeq !== state.aiReqSeq) return Promise.reject(new Error("İptal edildi"));
+      updateStreamBubble("", "Yazıyor (" + modelName + ")...");
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(apiKey);
+
+      return fetchWithTimeout(url, {
+        method: "POST",
+        mode: "cors",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: contents
+        })
+      }, 28000).then(function(res) {
+        if (!res.ok) {
+          return res.text().then(function(raw) {
+            var json = null;
+            try { json = JSON.parse(raw); } catch (e) {}
+            var errMsg = (json && json.error && json.error.message) ? json.error.message : ("HTTP " + res.status);
+            var e = new Error(modelName + ": " + errMsg);
+            e.httpStatus = res.status;
+            throw e;
+          });
+        }
+        if (!res.body || !res.body.getReader) {
+          return requestModelNonStream(modelName, 1);
+        }
+
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder("utf-8");
+        var buffer = "";
+        var fullText = "";
+
+        function parseChunkLines(chunkStr) {
+          buffer += chunkStr;
+          var lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || "";
+          for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim();
+            if (line.indexOf("data:") !== 0) continue;
+            var payload = line.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              var obj = JSON.parse(payload);
+              if (obj && obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts) {
+                var parts = obj.candidates[0].content.parts;
+                for (var p = 0; p < parts.length; p++) {
+                  if (parts[p].text && !parts[p].thought) {
+                    fullText += parts[p].text;
+                  }
+                }
+                if (fullText) updateStreamBubble(fullText, null);
+              }
+            } catch (e) {}
+          }
+        }
+
+        function pump() {
+          if (mySeq !== state.aiReqSeq) {
+            try { reader.cancel(); } catch (e) {}
+            return Promise.reject(new Error("İptal edildi"));
+          }
+          return reader.read().then(function(step) {
+            if (step.done) {
+              if (buffer) parseChunkLines("\n");
+              if (!fullText) return requestModelNonStream(modelName, 1);
+              return { model: modelName, reply: fullText };
+            }
+            parseChunkLines(decoder.decode(step.value, { stream: true }));
+            return pump();
+          });
+        }
+
+        return pump();
+      }).catch(function(err) {
+        if (mySeq !== state.aiReqSeq) throw err;
+        // If iOS Safari drops SSE stream or stale socket ("Load failed"), retry cleanly via standard request
+        if (isNetworkDropErr(err) && !state.aiStreamText) {
+          updateStreamBubble("", "Bağlantı yenileniyor...");
+          return waitMs(650).then(function() {
+            return requestModelNonStream(modelName, 1);
+          });
+        }
+        throw err;
+      });
+    }
+
+    function tryListSequentially(list, idx, lastErr) {
+      if (mySeq !== state.aiReqSeq) return Promise.reject(new Error("İptal edildi"));
       if (idx >= list.length) {
-        throw firstErr || new Error("Uygun Gemini modeli bulunamadı.");
+        return Promise.reject(lastErr || new Error("Uygun Gemini modeli bulunamadı."));
       }
-      return requestModel(list[idx]).catch(function(err) {
-        return tryListSequentially(list, idx + 1, firstErr || err);
+      return requestModelStream(list[idx]).catch(function(err) {
+        if (mySeq !== state.aiReqSeq) throw err;
+        return tryListSequentially(list, idx + 1, err);
       });
     }
 
@@ -1771,44 +1994,59 @@ button { cursor: pointer; border: none; background: none; }
 
     var pipeline;
     if (shouldTrySavedFirst) {
-      pipeline = requestModel(savedModel).catch(function(savedErr) {
+      pipeline = requestModelStream(savedModel).catch(function(savedErr) {
+        if (mySeq !== state.aiReqSeq) throw savedErr;
+        updateStreamBubble("", "Aktif model aranıyor...");
         return discoverAvailableModels(apiKey).then(function(liveModels) {
-          var fallbacks = liveModels.concat(["gemini-flash-latest", "gemini-3.0-flash", "gemini-2.5-flash"]);
+          var fallbacks = liveModels.concat(["gemini-flash-latest"]);
           var unique = [];
           for (var i = 0; i < fallbacks.length; i++) {
             var m = fallbacks[i];
             if (m && m !== savedModel && unique.indexOf(m) === -1) unique.push(m);
           }
-          return tryListSequentially(unique.slice(0, 6), 0, savedErr);
+          return tryListSequentially(unique.slice(0, 3), 0, savedErr);
         });
       });
     } else {
       pipeline = discoverAvailableModels(apiKey).then(function(liveModels) {
-        var list = liveModels.concat(["gemini-flash-latest", "gemini-3.0-flash", "gemini-2.5-flash"]);
+        var list = liveModels.concat(["gemini-flash-latest"]);
         var unique = [];
         for (var i = 0; i < list.length; i++) {
           if (list[i] && unique.indexOf(list[i]) === -1) unique.push(list[i]);
         }
-        return tryListSequentially(unique.slice(0, 6), 0, null);
+        return tryListSequentially(unique.slice(0, 3), 0, null);
       });
     }
 
     pipeline
       .then(function(result) {
+        if (mySeq !== state.aiReqSeq) return;
+        state.aiAbortCtrl = null;
         if (result.model) state.data.settings.aiModel = result.model;
         state.data.chatHistory.push({ role: "ai", text: result.reply });
         state.aiBusy = false;
+        state.aiStatus = "";
+        state.aiStreamText = "";
         saveData();
         render();
         scrollChatBottom();
       })
       .catch(function(err) {
+        if (mySeq !== state.aiReqSeq) return;
+        state.aiAbortCtrl = null;
         state.data.chatHistory.push({
           role: "ai",
           isError: true,
-          text: "Bağlantı hatası: " + err.message + "\n(API anahtarını veya internet bağlantını kontrol et.)"
+          text: (function(em) {
+            if (em.toLowerCase().indexOf("load failed") !== -1 || em.toLowerCase().indexOf("failed to fetch") !== -1) {
+              return "Bağlantı kesildi (iPhone arka plana geçince veya ağ anlık kopunca bu olur). Mesaj yanıtlanırken bu ekranda kalıp tekrar dene; sorun sürerse uygulamayı yukarı kaydırıp kapatarak yeniden aç.";
+            }
+            return "Bağlantı hatası: " + em;
+          })((err && err.message) ? err.message : String(err))
         });
         state.aiBusy = false;
+        state.aiStatus = "";
+        state.aiStreamText = "";
         saveData();
         render();
         scrollChatBottom();
@@ -2035,13 +2273,21 @@ button { cursor: pointer; border: none; background: none; }
       showToast("AI Koç bağlandı!");
     } else if (action === "remove-api-key") {
       if (window.confirm("Kayıtlı API anahtarı bu telefondan silinsin mi?")) {
+        cancelAiRequest(true);
         safeRemove(API_KEY_STORAGE);
+        state.data.settings.aiModel = "auto";
+        saveData();
         render();
       }
+    } else if (action === "cancel-ai") {
+      cancelAiRequest(false);
     } else if (action === "clear-chat") {
+      cancelAiRequest(true);
       state.data.chatHistory = [];
+      state.data.settings.aiModel = "auto";
       saveData();
       render();
+      showToast("Sohbet temizlendi.");
     } else if (action === "quick-ask") {
       sendAiMessage(el.getAttribute("data-q"));
     } else if (action === "send-chat") {
@@ -2107,6 +2353,14 @@ button { cursor: pointer; border: none; background: none; }
   document.getElementById("modalBackdrop").addEventListener("click", function(e) {
     if (e.target.id === "modalBackdrop") closeModal();
   });
+
+  // Detect iOS Home Screen standalone mode to prevent notch/clock overlap
+  try {
+    if ((window.navigator && window.navigator.standalone) ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)) {
+      document.documentElement.classList.add("ios-standalone");
+    }
+  } catch (e) {}
 
   // Initial Boot
   render();
